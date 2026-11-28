@@ -2,8 +2,8 @@
  * Builds the embeddable widget into public/widget/ (served by the portal at
  * /widget/*):
  *
- *   carecompass.js        classic IIFE loader (the one-line embed)
- *   carecompass.core.js   ES module: <care-compass> element + bot UI
+ *   signpostcare.js        classic IIFE loader (the one-line embed)
+ *   signpostcare.core.js   ES module: <signpost-care> element + bot UI
  *   assets/*-[hash].js    lazy chunks (three.js avatar, relay client)
  *   demo.html             fictional "Sample Clinic" page for manual testing
  *
@@ -31,7 +31,7 @@ const define = { "process.env.NODE_ENV": JSON.stringify("production") };
  * three.js and the relay client are lazy chunks and are NOT counted, so a
  * static import of either would blow this budget and fail the build.
  */
-const BUDGET_GZIP_KB = { "carecompass.js": 4, "carecompass.core.js": 280 } as const;
+const BUDGET_GZIP_KB = { "signpostcare.js": 4, "signpostcare.core.js": 280 } as const;
 
 function enforceBudget() {
   for (const [file, kb] of Object.entries(BUDGET_GZIP_KB)) {
@@ -45,7 +45,7 @@ function enforceBudget() {
 
 function loaderAndDemo(): Plugin {
   return {
-    name: "carecompass-loader-and-demo",
+    name: "signpostcare-loader-and-demo",
     apply: "build",
     generateBundle() {
       this.emitFile({
@@ -70,8 +70,8 @@ function loaderAndDemo(): Plugin {
           lib: {
             entry: r("./loader.ts"),
             formats: ["iife"],
-            name: "CareCompassLoader",
-            fileName: () => "carecompass.js",
+            name: "SignpostCareLoader",
+            fileName: () => "signpostcare.js",
           },
         },
       });
@@ -100,7 +100,7 @@ export default defineConfig({
       preserveEntrySignatures: "strict",
       output: {
         format: "es",
-        entryFileNames: "carecompass.core.js",
+        entryFileNames: "signpostcare.core.js",
         chunkFileNames: "assets/[name]-[hash].js",
         assetFileNames: "assets/[name]-[hash][extname]",
       },

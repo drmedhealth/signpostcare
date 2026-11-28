@@ -1,16 +1,16 @@
 import { waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { CareCompassElement, defineCareCompass } from "./element";
+import { SignpostCareElement, defineSignpostCare } from "./element";
 
 afterEach(() => document.body.replaceChildren());
 
-describe("<care-compass>", () => {
+describe("<signpost-care>", () => {
   it("defines once (double-load safe) and renders into an open shadow root", async () => {
-    defineCareCompass();
-    expect(() => defineCareCompass()).not.toThrow();
-    expect(customElements.get("care-compass")).toBe(CareCompassElement);
+    defineSignpostCare();
+    expect(() => defineSignpostCare()).not.toThrow();
+    expect(customElements.get("signpost-care")).toBe(SignpostCareElement);
 
-    const el = document.createElement("care-compass");
+    const el = document.createElement("signpost-care");
     el.setAttribute("packs", "dermatology");
     el.setAttribute("quality", "off");
     document.body.appendChild(el);

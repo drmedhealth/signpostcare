@@ -1,5 +1,5 @@
 /**
- * Browser client for the clinic's CareCompass relay.
+ * Browser client for the clinic's SignpostCare relay.
  *
  * The bot never talks to an AI provider directly: a provider key can't live in a
  * patient's browser, and a direct call would expose the person's IP to the provider.

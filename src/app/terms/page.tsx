@@ -6,7 +6,7 @@ import { REPO_URL, docsUrl } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Terms of use",
   description:
-    "Terms for using and deploying CareCompass: MIT licensed, provided as is, not medical advice, and clinic deployment responsibilities.",
+    "Terms for using and deploying SignpostCare: MIT licensed, provided as is, not medical advice, and clinic deployment responsibilities.",
   alternates: { canonical: "/terms" },
 };
 
@@ -14,7 +14,7 @@ export default function TermsPage() {
   return (
     <PageShell narrow>
       <PageHero kicker="legal · terms" title="Terms of use">
-        Please read these terms before using CareCompass or adding it to a website.
+        Please read these terms before using SignpostCare or adding it to a website.
       </PageHero>
       <Prose>
         <p>
@@ -33,7 +33,7 @@ export default function TermsPage() {
 
         <h2 id="not-advice">Not medical advice</h2>
         <p>
-          CareCompass provides general health information and care navigation only. It suggests
+          SignpostCare provides general health information and care navigation only. It suggests
           which kind of clinician to see and how soon. It does not give a diagnosis, does not
           recommend treatment, and is not a substitute for a qualified healthcare professional who
           can examine you and knows your history. It has not been reviewed, cleared or approved by
@@ -45,7 +45,7 @@ export default function TermsPage() {
 
         <h2 id="license">License and warranty</h2>
         <p>
-          CareCompass is open-source software under the{" "}
+          SignpostCare is open-source software under the{" "}
           <a href={docsUrl("LICENSE")} target="_blank" rel="noreferrer">
             MIT License
           </a>
@@ -55,8 +55,8 @@ export default function TermsPage() {
           liability arising from the software or its use.
         </p>
 
-        <h2 id="clinics">Deploying CareCompass on a clinic website</h2>
-        <p>By embedding CareCompass, the deploying organisation (“the clinic”) agrees that:</p>
+        <h2 id="clinics">Deploying SignpostCare on a clinic website</h2>
+        <p>By embedding SignpostCare, the deploying organisation (“the clinic”) agrees that:</p>
         <ul>
           <li>
             The clinic decides to deploy it, chooses which bots to offer, and is responsible for its

@@ -16,7 +16,7 @@ const GUIDES: Guide[] = [
     steps: [
       "In the WordPress dashboard, open Appearance → Theme File Editor, or install a header/footer code plugin such as WPCode.",
       "Paste the script tag into the site-wide footer (before </body>).",
-      "For an inline bot on one page, add a Custom HTML block to that page and paste the <care-compass> element form.",
+      "For an inline bot on one page, add a Custom HTML block to that page and paste the <signpost-care> element form.",
       "Clear any caching plugin and check the page in a private window.",
     ],
     note: "On WordPress.com, custom code needs a plan that allows plugins.",
@@ -37,7 +37,7 @@ const GUIDES: Guide[] = [
     steps: [
       "Go to Settings → Advanced → Code Injection.",
       "Paste the script tag into the Footer box and save.",
-      "For an inline bot, add a Code block to a page and paste the <care-compass> element form.",
+      "For an inline bot, add a Code block to a page and paste the <signpost-care> element form.",
     ],
     note: "Code Injection is available on Business plans and above.",
   },
@@ -47,7 +47,7 @@ const GUIDES: Guide[] = [
     steps: [
       "Open Site settings → Custom code.",
       "Paste the script tag into “Footer code” and save.",
-      "For an inline bot, drop an Embed element on the page and paste the <care-compass> element form.",
+      "For an inline bot, drop an Embed element on the page and paste the <signpost-care> element form.",
       "Publish the site to see the bot (it does not run in the Designer).",
     ],
   },
@@ -57,7 +57,7 @@ const GUIDES: Guide[] = [
     steps: [
       "In Online Store → Themes, choose … → Edit code.",
       "Open layout/theme.liquid and paste the script tag just before </body>.",
-      "For an inline bot, add a Custom Liquid section to a page template and paste the <care-compass> element form.",
+      "For an inline bot, add a Custom Liquid section to a page template and paste the <signpost-care> element form.",
       "Save and preview.",
     ],
   },
@@ -66,7 +66,7 @@ const GUIDES: Guide[] = [
     label: "Plain HTML",
     steps: [
       "Paste the script tag just before </body> on every page that should show the bot.",
-      "For an inline bot, put the <care-compass> element where it should render and give its container a height (at least 560px).",
+      "For an inline bot, put the <signpost-care> element where it should render and give its container a height (at least 560px).",
       "Serve the page over HTTPS.",
     ],
   },

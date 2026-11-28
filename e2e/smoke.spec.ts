@@ -10,7 +10,7 @@ function trackErrors(page: Page) {
   return errors;
 }
 
-test.describe("CareCompass portal smoke", () => {
+test.describe("SignpostCare portal smoke", () => {
   test("home renders the hero, disclaimer and specialty grid", async ({ page }) => {
     const errors = trackErrors(page);
     await page.goto("/");
@@ -101,7 +101,7 @@ test.describe("CareCompass portal smoke", () => {
   test("support page shows donation links and QR codes", async ({ page }) => {
     await page.goto("/support");
     await expect(
-      page.getByRole("heading", { level: 1, name: "Support CareCompass" }),
+      page.getByRole("heading", { level: 1, name: "Support SignpostCare" }),
     ).toBeVisible();
     await expect(page.getByRole("link", { name: "GitHub Sponsors" })).toHaveAttribute(
       "href",

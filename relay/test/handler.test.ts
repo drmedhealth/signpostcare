@@ -155,7 +155,7 @@ describe("request validation", () => {
     // A valid request reaches upstream with the relay's own system prompt.
     await call(post(explainReq), baseEnv, { fetch: up.fetch });
     const sent = up.calls[0]?.body;
-    expect(String(sent?.system)).toMatch(/^You are part of CareCompass/);
+    expect(String(sent?.system)).toMatch(/^You are part of SignpostCare/);
     expect(sent?.model).toBe("claude-haiku-5-5");
     expect(sent?.max_tokens).toBe(1500);
     expect(sent?.output_config).toMatchObject({ effort: "low", format: { type: "json_schema" } });
@@ -337,7 +337,7 @@ describe("privacy", () => {
     ]) {
       expect(headers.get(name)).toBeNull();
     }
-    expect(headers.get("user-agent")).toBe("carecompass-relay");
+    expect(headers.get("user-agent")).toBe("signpostcare-relay");
     for (const [name, value] of headers) {
       expect(value).not.toContain("203.0.113.7");
       expect(name.startsWith("x-stainless")).toBe(false);

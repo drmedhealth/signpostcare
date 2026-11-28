@@ -503,7 +503,7 @@ describe("summary", () => {
 
   it("renders plain text", () => {
     const text = summaryToText(summary);
-    expect(text).toContain("CareCompass clinician summary");
+    expect(text).toContain("SignpostCare clinician summary");
     expect(text).toContain("Fixture (fixture v1.2.3, draft, not yet clinician-reviewed)");
     expect(text).toContain("Suggested: Dermatology (skin), Routine appointment");
     expect(text).toContain("Age 90+");

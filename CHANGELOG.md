@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Renamed from CareCompass to SignpostCare (site https://signpostcare.com, element
+  `<signpost-care>`, widget `signpostcare.js`, relay `signpostcare-relay`).
 - Portal redesign in the "Paper & Ink" style shared with InstantKnowledgeBot: warm paper light
   theme by default (ink dark theme one click away), Space Grotesk and JetBrains Mono, one yellow
   accent used as a fill, hard offset shadows and plain-language copy. The heavy 3D hero backdrop
@@ -45,7 +47,7 @@ All notable changes to this project are documented here. The format follows
   emergency screen.
 - TriageBench vignettes that fail CI on under-triage.
 - `<CareBot>` UI with a 3D companion, 2D fallback, keyboard and screen-reader support.
-- Embeddable `<care-compass>` widget (Shadow DOM) configured by script `data-*` attributes.
+- Embeddable `<signpost-care>` widget (Shadow DOM) configured by script `data-*` attributes.
 - Optional stateless, no-log relay (Cloudflare Worker) for the clinic's own AI key.
 - Portal: animated landing page with 3D hero, bot catalog with search and filters, per-bot pages
   with facts and embed code, the clinic Studio (live preview, snippets, install guides,

@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/** CareCompass mark: an ink compass needle with a blue hub on a yellow tile, pink hard shadow. */
+/** SignpostCare mark: an ink signpost (one ink, one blue arrow board) on a yellow tile, pink hard shadow. */
 export function LogoMark({ size = 34, className }: { size?: number; className?: string }) {
   return (
     <span
@@ -12,9 +12,16 @@ export function LogoMark({ size = 34, className }: { size?: number; className?: 
       aria-hidden
     >
       <svg viewBox="0 0 32 32" width={size * 0.66} height={size * 0.66}>
-        <circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" strokeWidth="2.4" />
-        <path d="M16 6.5 19.4 16 16 25.5 12.6 16Z" fill="currentColor" />
-        <circle cx="16" cy="16" r="2.4" fill="#5cb8ff" stroke="#0a0a0a" strokeWidth="1" />
+        <rect x="14.6" y="3" width="2.8" height="25" rx="1.4" fill="currentColor" />
+        <path d="M6.5 6h15l4 3.75-4 3.75h-15Z" fill="currentColor" />
+        <path
+          d="M25.5 15.5h-15l-4 3.75 4 3.75h15Z"
+          fill="#5cb8ff"
+          stroke="#0a0a0a"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+        <rect x="10.5" y="27" width="11" height="2.4" rx="1.2" fill="currentColor" />
       </svg>
     </span>
   );
@@ -25,7 +32,7 @@ export function Logo({ className }: { className?: string }) {
     <span className={cn("flex items-center gap-2.5 font-bold tracking-tight", className)}>
       <LogoMark />
       <span className="text-fg text-[17px]">
-        Care<span className="text-accent-2">Compass</span>
+        Signpost<span className="text-accent-2">Care</span>
       </span>
     </span>
   );

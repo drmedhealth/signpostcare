@@ -5,7 +5,7 @@ import { supportsWebGL2 } from "./lib/webgl";
 import type { QualityLevel } from "./avatar/types";
 
 /** localStorage key for the person's manual 3D quality choice (holds no health data). */
-export const QUALITY_STORAGE_KEY = "cc-quality";
+export const QUALITY_STORAGE_KEY = "signpostcare:quality";
 
 const listeners = new Set<() => void>();
 
@@ -82,7 +82,7 @@ function subscribe(onChange: () => void): () => void {
 
 /**
  * Effective 3D quality for a preference. `"auto"` probes WebGL2, reduced
- * motion and device class, and honours a saved override (`cc-quality`).
+ * motion and device class, and honours a saved override (`signpostcare:quality`).
  * On the server (and during hydration) it reports `"off"`, so the static
  * 2D fallback is what ships in HTML and the canvas mounts after hydration.
  */

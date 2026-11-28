@@ -1,5 +1,5 @@
 /**
- * CareCompass engine: pure, synchronous and deterministic. See ./types.ts for
+ * SignpostCare engine: pure, synchronous and deterministic. See ./types.ts for
  * the contract. Implementation lives in small modules; this file is the
  * public surface.
  */

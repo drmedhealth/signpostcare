@@ -10,7 +10,7 @@ import { SUPPORT, supportButtons } from "@/lib/support";
 export const metadata: Metadata = {
   title: "Support the project",
   description:
-    "CareCompass is free and open source. Donations help cover hosting, clinician review and development.",
+    "SignpostCare is free and open source. Donations help cover hosting, clinician review and development.",
   alternates: { canonical: "/support" },
 };
 
@@ -50,11 +50,11 @@ export default async function SupportPage() {
         kicker="support the project"
         title={
           <>
-            Support <mark className="cc-mark">CareCompass</mark>
+            Support <mark className="cc-mark">SignpostCare</mark>
           </>
         }
       >
-        CareCompass is free and always will be, for patients and for clinics. If it helps you or
+        SignpostCare is free and always will be, for patients and for clinics. If it helps you or
         your clinic, a donation helps cover hosting, clinician review of packs and development time.
         Thank you, whatever you decide.
       </PageHero>

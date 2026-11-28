@@ -6,7 +6,7 @@ import { Studio } from "@/components/studio/Studio";
 export const metadata: Metadata = {
   title: "For clinics: setup wizard",
   description:
-    "Add CareCompass to your clinic website in three steps: choose bots, set your clinic style, optionally connect your own AI key through a free relay, then copy one line of code.",
+    "Add SignpostCare to your clinic website in three steps: choose bots, set your clinic style, optionally connect your own AI key through a free relay, then copy one line of code.",
   alternates: { canonical: "/studio" },
 };
 

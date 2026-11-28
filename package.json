@@ -1,8 +1,8 @@
 {
-  "name": "carecompass",
+  "name": "signpostcare",
   "version": "0.1.0",
   "private": true,
-  "description": "CareCompass: open-source, anonymous, embeddable 3D clinical intake and care-navigation bots for every specialty. Bring your own key, store nothing.",
+  "description": "SignpostCare: open-source, anonymous, embeddable 3D clinical intake and care-navigation bots for every specialty. Bring your own key, store nothing.",
   "license": "MIT",
   "scripts": {
     "dev": "next dev",

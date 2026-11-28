@@ -1,6 +1,6 @@
 # Pack authoring guide
 
-A **pack** is one CareCompass bot: an ordered list of multiple-choice questions, red-flag rules
+A **pack** is one SignpostCare bot: an ordered list of multiple-choice questions, red-flag rules
 that can stop the flow, and the navigation outcomes it can reach. Packs are plain, typed data so
 clinicians can review them line by line and the community can contribute them by pull request.
 

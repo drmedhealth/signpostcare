@@ -1,4 +1,4 @@
-# CareCompass relay: Cloudflare Worker configuration.
+# SignpostCare relay: Cloudflare Worker configuration.
 #
 # Deploy:
 #   npm install
@@ -7,7 +7,7 @@
 #
 # Edit [vars] below (at least ALLOWED_ORIGINS) before deploying.
 
-name = "carecompass-relay"
+name = "signpostcare-relay"
 main = "src/worker.ts"
 compatibility_date = "2026-11-01"
 

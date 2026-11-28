@@ -16,7 +16,7 @@ export interface Prefs {
   threeD: boolean | null;
 }
 
-const KEY = "carecompass:prefs:v1";
+const KEY = "signpostcare:prefs:v1";
 
 function load(): Prefs {
   const fallback: Prefs = { theme: null, textSize: "normal", threeD: null };

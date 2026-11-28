@@ -3,7 +3,7 @@
  *
  * The attribute names here are the public embed contract read by the widget
  * (`widget/`): every BotConfig field maps to one kebab-case attribute, set as
- * `data-*` on the <script> tag or as a plain attribute on <care-compass>.
+ * `data-*` on the <script> tag or as a plain attribute on <signpost-care>.
  * Values equal to DEFAULT_BOT_CONFIG are omitted to keep snippets short.
  */
 import { DEFAULT_BOT_CONFIG, type BotConfig } from "@/bot/types";
@@ -62,7 +62,7 @@ export function configAttributes(config: BotConfig): Array<[string, string]> {
   return out;
 }
 
-/** `<script src=".../widget/carecompass.js" data-packs="..." async></script>` */
+/** `<script src=".../widget/signpostcare.js" data-packs="..." async></script>` */
 export function scriptSnippet(config: BotConfig, widgetSrc: string): string {
   const attrs = configAttributes(config).map(([k, v]) => `  data-${k}="${escapeAttr(v)}"`);
   return [`<script`, `  src="${escapeAttr(widgetSrc)}"`, ...attrs, `  async`, `></script>`].join(
@@ -76,9 +76,9 @@ export function elementSnippet(config: BotConfig, widgetSrc: string): string {
   return [
     `<script src="${escapeAttr(widgetSrc)}" async></script>`,
     ``,
-    `<care-compass`,
+    `<signpost-care`,
     ...attrs,
-    `></care-compass>`,
+    `></signpost-care>`,
   ].join("\n");
 }
 

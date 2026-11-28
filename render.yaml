@@ -1,29 +1,30 @@
-# Render Blueprint: deploys the CareCompass portal as a static site.
+# Render Blueprint: deploys the SignpostCare portal as a static site.
 # The portal is a static export (`npm run build` -> ./out): widget bundle in
 # out/widget/, one HTML file per route, plus 404.html. No SPA rewrite needed.
 # The optional relay is a separate service: see relay/README.md (and relay/render.yaml).
 #
-# DOMAIN: until a custom domain is set, the build uses Render's own URL
-# (RENDER_EXTERNAL_URL, e.g. https://carecompass.onrender.com) so the demo's embed
-# snippets, canonical URLs and sitemap point at the live site. After adding a custom
-# domain, set NEXT_PUBLIC_SITE_URL to it (dashboard or below) and redeploy.
+# DOMAIN: the site is served at https://signpostcare.com (www redirects to it once both
+# domains are verified in the Render dashboard; point DNS at Render as it instructs).
+# NEXT_PUBLIC_SITE_URL below sets the canonical origin baked into metadata, the sitemap and
+# the Studio's embed snippets. If it is unset (e.g. a fork without a custom domain), the
+# build falls back to Render's own URL (RENDER_EXTERNAL_URL, e.g. https://signpostcare.onrender.com).
 services:
   - type: web
-    name: carecompass
+    name: signpostcare
     runtime: static
     buildCommand: npm ci && NEXT_PUBLIC_SITE_URL="${NEXT_PUBLIC_SITE_URL:-$RENDER_EXTERNAL_URL}" npm run build
     staticPublishPath: ./out
     pullRequestPreviewsEnabled: true
-    # domains:
-    #   - carecompass.app
-    #   - www.carecompass.app
+    domains:
+      - signpostcare.com
+      - www.signpostcare.com
     envVars:
       - key: NODE_VERSION
         value: "24"
       # Canonical origin for metadata, sitemap, robots and the embed snippets in the Studio.
-      # Uncomment once the custom domain is live:
-      # - key: NEXT_PUBLIC_SITE_URL
-      #   value: https://your-domain.example
+      # A fork deploying elsewhere should change or remove this.
+      - key: NEXT_PUBLIC_SITE_URL
+        value: https://signpostcare.com
     headers:
       - path: /*
         name: X-Frame-Options
@@ -71,7 +72,7 @@ services:
         name: Cross-Origin-Resource-Policy
         value: cross-origin
       # The loader keeps a stable URL, so it is revalidated often; hashed chunks are immutable.
-      - path: /widget/carecompass.js
+      - path: /widget/signpostcare.js
         name: Cache-Control
         value: public, max-age=300, stale-while-revalidate=86400
       - path: /widget/assets/*

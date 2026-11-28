@@ -1,5 +1,5 @@
 /**
- * Embed attributes → BotConfig. Shared by the <care-compass> element (plain
+ * Embed attributes → BotConfig. Shared by the <signpost-care> element (plain
  * attributes) and the classic loader (the same names as `data-*`). Names come
  * from the portal's snippet generator so the Studio and the widget can never
  * disagree. Every value is validated; anything invalid is dropped, never fatal.

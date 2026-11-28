@@ -100,7 +100,7 @@ export function CareBotView({
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion={reduced ? "always" : "never"}>
         <div
-          data-carecompass=""
+          data-signpostcare=""
           className={cx(
             "text-fg font-sans antialiased",
             dark ? "dark" : "light",

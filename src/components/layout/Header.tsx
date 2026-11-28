@@ -56,7 +56,7 @@ export function Header() {
         Skip to content
       </a>
       <div className="mx-auto flex h-[68px] max-w-7xl items-center gap-3 px-4 sm:px-6">
-        <Link href="/" aria-label="CareCompass home" className="shrink-0 rounded-lg">
+        <Link href="/" aria-label="SignpostCare home" className="shrink-0 rounded-lg">
           <Logo />
         </Link>
 
@@ -102,7 +102,7 @@ export function Header() {
             href={REPO_URL}
             target="_blank"
             rel="noreferrer"
-            aria-label="Star CareCompass on GitHub"
+            aria-label="Star SignpostCare on GitHub"
             className={cn(iconButton, "inline-flex max-sm:hidden xl:px-3")}
           >
             <Icon name="Star" size={16} strokeWidth={2.2} />

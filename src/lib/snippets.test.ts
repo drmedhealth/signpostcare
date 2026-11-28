@@ -9,7 +9,7 @@ import {
   unknownPlaceholders,
 } from "./snippets";
 
-const SRC = "https://example.org/widget/carecompass.js";
+const SRC = "https://example.org/widget/signpostcare.js";
 
 describe("embed snippets", () => {
   it("omits default values and always includes packs", () => {
@@ -45,7 +45,7 @@ describe("embed snippets", () => {
     expect(scriptSnippet(config, SRC)).toBe(
       `<script\n  src="${SRC}"\n  data-packs="general"\n  data-start-pack="general"\n  async\n></script>`,
     );
-    expect(elementSnippet(config, SRC)).toContain('<care-compass\n  packs="general"');
+    expect(elementSnippet(config, SRC)).toContain('<signpost-care\n  packs="general"');
   });
 
   it("drops empty fields from config JSON", () => {

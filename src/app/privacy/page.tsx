@@ -6,7 +6,7 @@ import { REPO_URL, SECURITY_URL, docsUrl } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Privacy",
   description:
-    "CareCompass privacy notice: no accounts, no cookies, no analytics, no server database. Answers stay in memory in the browser tab.",
+    "SignpostCare privacy notice: no accounts, no cookies, no analytics, no server database. Answers stay in memory in the browser tab.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -21,7 +21,7 @@ export default function PrivacyPage() {
           </>
         }
       >
-        Short version: CareCompass is designed to collect no personal identifiers, stores nothing
+        Short version: SignpostCare is designed to collect no personal identifiers, stores nothing
         about your answers, and has no server of its own.
       </PageHero>
       <Prose>
@@ -37,7 +37,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             Your hosting provider may keep standard access logs (IP address, time, page requested)
-            for security and operations, as with any website. CareCompass adds nothing to them.
+            for security and operations, as with any website. SignpostCare adds nothing to them.
           </li>
           <li>
             Two display preferences may be saved in your browser&apos;s local storage: colour theme
@@ -67,7 +67,7 @@ export default function PrivacyPage() {
 
         <h2>Bots embedded on a clinic&apos;s website</h2>
         <p>
-          When a clinic embeds CareCompass, the clinic&apos;s own website and privacy notice also
+          When a clinic embeds SignpostCare, the clinic&apos;s own website and privacy notice also
           apply. The bot does not share your answers with the clinic&apos;s page or its analytics.
           If the clinic turned on optional AI wording, the bot sends a de-identified, banded task
           (for example age range and option labels, never exact values) to the clinic&apos;s own
@@ -89,7 +89,7 @@ export default function PrivacyPage() {
         <p>
           The code is open source at{" "}
           <a href={REPO_URL} target="_blank" rel="noreferrer">
-            github.com/drmedhealth/carecompass
+            github.com/drmedhealth/signpostcare
           </a>
           , so these statements can be checked. Report security issues privately through{" "}
           <a href={SECURITY_URL} target="_blank" rel="noreferrer">

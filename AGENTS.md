@@ -8,9 +8,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# CareCompass: rules for contributors and coding agents
+# SignpostCare: rules for contributors and coding agents
 
-CareCompass is one open-source portal of **anonymous, multiple-choice clinical intake and
+SignpostCare is one open-source portal of **anonymous, multiple-choice clinical intake and
 care-navigation bots** for every specialty. Clinics embed it on their site with one script tag.
 It tells a person **where to go and how soon** (specialty + urgency). It never diagnoses.
 
@@ -48,7 +48,7 @@ It tells a person **where to go and how soon** (specialty + urgency). It never d
 | `src/core/ai/`       | Relay protocol (protocol.ts = contract) + browser client.            |
 | `src/three/`         | R3F scenes: companion avatar, hero.                                  |
 | `src/bot/`           | Bot UI (`<CareBot config/>`), shared by portal and widget.           |
-| `widget/`            | Vite build of the embeddable `<care-compass>` element (Shadow DOM).  |
+| `widget/`            | Vite build of the embeddable `<signpost-care>` element (Shadow DOM). |
 | `src/app/`           | Next.js static portal (catalog, try-it, studio, safety, legal).      |
 | `relay/`             | Stateless no-log relay (Cloudflare Worker) for the clinic's own key. |
 

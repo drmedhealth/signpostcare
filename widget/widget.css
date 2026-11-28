@@ -1,6 +1,6 @@
 /*
  * Widget stylesheet, compiled by Tailwind and injected into the
- * <care-compass> shadow root (never into the host page). Only the bot UI
+ * <signpost-care> shadow root (never into the host page). Only the bot UI
  * and widget sources are scanned. Token VALUES come from the bot root
  * (src/bot/lib/tokens.ts, mirrored from src/app/globals.css); this file maps
  * them to utilities exactly like globals.css does.

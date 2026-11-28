@@ -157,7 +157,7 @@ export function BotPanel({
     ? `${clinicName} care guide`
     : screen === "flow" && pack
       ? pack.title
-      : "CareCompass";
+      : "SignpostCare";
 
   return (
     <KeyScopeProvider value={scope}>

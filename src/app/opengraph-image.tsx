@@ -3,7 +3,7 @@ import { PACKS } from "@/core/packs";
 import { specialtyBots } from "@/lib/packs";
 
 export const dynamic = "force-static";
-export const alt = "CareCompass: free intake and care-navigation bots for every specialty";
+export const alt = "SignpostCare: free intake and care-navigation bots for every specialty";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -14,7 +14,7 @@ const BLUE = "#5cb8ff";
 const PINK = "#ff85bd";
 const MUTED = "#57534b";
 
-/** Compass mark drawn with satori-supported SVG (no external assets or fonts). */
+/** Signpost mark drawn with satori-supported SVG (no external assets or fonts). */
 function Mark({ px }: { px: number }) {
   return (
     <div
@@ -31,9 +31,16 @@ function Mark({ px }: { px: number }) {
       }}
     >
       <svg width={px * 0.66} height={px * 0.66} viewBox="0 0 32 32">
-        <circle cx="16" cy="16" r="12.5" fill="none" stroke={INK} strokeWidth="2.4" />
-        <path d="M16 6.5 19.4 16 16 25.5 12.6 16Z" fill={INK} />
-        <circle cx="16" cy="16" r="2.1" fill={BLUE} />
+        <rect x="14.6" y="3" width="2.8" height="25" rx="1.4" fill={INK} />
+        <path d="M6.5 6h15l4 3.75-4 3.75h-15Z" fill={INK} />
+        <path
+          d="M25.5 15.5h-15l-4 3.75 4 3.75h15Z"
+          fill={BLUE}
+          stroke={INK}
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+        <rect x="10.5" y="27" width="11" height="2.4" rx="1.2" fill={INK} />
       </svg>
     </div>
   );
@@ -62,7 +69,7 @@ export default function OpenGraphImage() {
       <div style={{ display: "flex", flexDirection: "column", width: 700 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
           <Mark px={60} />
-          <div style={{ fontSize: 38, fontWeight: 700, letterSpacing: -1 }}>CareCompass</div>
+          <div style={{ fontSize: 38, fontWeight: 700, letterSpacing: -1 }}>SignpostCare</div>
         </div>
         <div
           style={{

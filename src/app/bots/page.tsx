@@ -6,7 +6,7 @@ import { allPackSummaries, packTotals } from "@/lib/packs";
 export const metadata: Metadata = {
   title: "Bots",
   description:
-    "Every CareCompass care-navigation bot: anonymous, multiple-choice, red flags first. Try one or get the embed code for your clinic's website.",
+    "Every SignpostCare care-navigation bot: anonymous, multiple-choice, red flags first. Try one or get the embed code for your clinic's website.",
   alternates: { canonical: "/bots" },
 };
 

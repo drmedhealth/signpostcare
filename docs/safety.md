@@ -1,13 +1,13 @@
 # Clinical safety and privacy model
 
-CareCompass provides **general health information and care navigation**. It tells people when and
+SignpostCare provides **general health information and care navigation**. It tells people when and
 where to seek care. It does not give a diagnosis, does not recommend treatment, and does not replace a
 clinician. This document describes how the software is built to stay inside that scope, and where
 its limits are. It is a description of design intent, not a legal opinion or a guarantee.
 
 ## 1. Scope
 
-| CareCompass does                                                        | CareCompass does not                              |
+| SignpostCare does                                                       | SignpostCare does not                             |
 | ----------------------------------------------------------------------- | ------------------------------------------------- |
 | Suggest a kind of clinician (specialty) and a time frame                | Name a condition the person has                   |
 | Send people with red-flag answers to 911, 988, Poison Control or the ER | Suggest medicines, doses or self-treatment        |
@@ -87,10 +87,10 @@ conveyed by colour alone.
 
 ## 8. Regulatory positioning
 
-CareCompass is intended as general health information and care navigation: it tells people when
+SignpostCare is intended as general health information and care navigation: it tells people when
 and where to seek care, and does not give a diagnosis or recommend treatment. It has not been reviewed,
 cleared or approved by any regulator. This positioning is a design goal that shapes the product
-rules in [AGENTS.md](../AGENTS.md); it is not legal advice. Each clinic that deploys CareCompass
+rules in [AGENTS.md](../AGENTS.md); it is not legal advice. Each clinic that deploys SignpostCare
 decides whether it fits its own obligations and is responsible for its clinical use.
 
 ## 9. Limitations

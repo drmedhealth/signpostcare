@@ -1,7 +1,7 @@
 "use client";
 /**
  * Portal-side view of the 3D quality preference. The value lives in
- * localStorage under `cc-quality` (owned by src/three/useQuality.ts; a display
+ * localStorage under `signpostcare:quality` (owned by src/three/useQuality.ts; a display
  * preference with no health data, which AGENTS.md rule 2 allows). This module
  * adds a hook for the *choice* ("auto" when unset) so toggles can show it.
  */

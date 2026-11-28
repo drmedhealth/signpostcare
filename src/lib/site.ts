@@ -1,8 +1,8 @@
 /**
- * Placeholder production origin. The project has not picked a domain yet:
+ * Production origin (the project owns signpostcare.com). Forks override it:
  * set NEXT_PUBLIC_SITE_URL at build time (see .env.example and render.yaml).
  */
-export const PRODUCTION_URL = "https://carecompass.app";
+export const PRODUCTION_URL = "https://signpostcare.com";
 
 /** Public site origin, used for metadata, canonical URLs, sitemap, robots and embed snippets. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || PRODUCTION_URL).replace(
@@ -10,15 +10,15 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || PRODUCTION_
   "",
 );
 
-export const SITE_NAME = "CareCompass";
+export const SITE_NAME = "SignpostCare";
 export const SITE_TAGLINE = "Free intake & care-navigation bots for every specialty.";
 export const SITE_DESCRIPTION =
   "Free, open-source intake and care-navigation bots for 20 specialties. Patients tap a few answers and learn where to go and how soon. Anonymous, nothing saved, designed to collect no personal identifiers. Add one to your clinic site with one line.";
 
 /** The embeddable widget bundle served from this origin (built by widget/vite.config.ts). */
-export const WIDGET_SRC = `${SITE_URL}/widget/carecompass.js`;
+export const WIDGET_SRC = `${SITE_URL}/widget/signpostcare.js`;
 
-export const REPO_URL = "https://github.com/drmedhealth/carecompass";
+export const REPO_URL = "https://github.com/drmedhealth/signpostcare";
 export const ISSUES_URL = `${REPO_URL}/issues`;
 export const NEW_ISSUE_URL = `${REPO_URL}/issues/new/choose`;
 export const NEW_PACK_URL = `${REPO_URL}/issues/new?template=new_specialty_pack.yml`;

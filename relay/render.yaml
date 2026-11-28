@@ -1,8 +1,8 @@
-# Render Blueprint for the CareCompass relay.
+# Render Blueprint for the SignpostCare relay.
 # In Render: New > Blueprint, pick this repository, and set the Blueprint path to relay/render.yaml.
 services:
   - type: web
-    name: carecompass-relay
+    name: signpostcare-relay
     runtime: node
     rootDir: relay
     buildCommand: npm ci --no-audit --no-fund && npm run build:node

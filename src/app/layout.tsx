@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     "open source",
     "privacy",
   ],
-  authors: [{ name: "CareCompass contributors" }],
+  authors: [{ name: "SignpostCare contributors" }],
   openGraph: {
     type: "website",
     siteName: SITE_NAME,

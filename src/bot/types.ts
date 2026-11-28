@@ -1,6 +1,6 @@
 /**
  * Public configuration of the bot. The same object drives the portal
- * (<CareBot/> React component) and the embed (<care-compass> element /
+ * (<CareBot/> React component) and the embed (<signpost-care> element /
  * <script data-*> attributes), so keep every field serialisable.
  */
 import type { Locale } from "@/core/ai/protocol";

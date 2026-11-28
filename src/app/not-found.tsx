@@ -21,7 +21,7 @@ export default function NotFound() {
           This page does not exist or has moved. Let us point you the right way.
         </p>
         <div className="flex flex-wrap gap-3">
-          <ButtonLink href="/">Back to CareCompass</ButtonLink>
+          <ButtonLink href="/">Back to SignpostCare</ButtonLink>
           <ButtonLink href="/bots" variant="secondary">
             Browse the bots
           </ButtonLink>

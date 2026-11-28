@@ -7,7 +7,7 @@ import { NEW_PACK_URL, docsUrl } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Clinical safety & privacy",
   description:
-    "How CareCompass handles clinical safety and privacy: what it collects, what it never collects, the red-flag engine and hard stop, TriageBench, clinician review and the optional no-log relay.",
+    "How SignpostCare handles clinical safety and privacy: what it collects, what it never collects, the red-flag engine and hard stop, TriageBench, clinician review and the optional no-log relay.",
   alternates: { canonical: "/safety" },
 };
 
@@ -47,7 +47,7 @@ export default function SafetyPage() {
           </>
         }
       >
-        CareCompass is general health information and care navigation. It tells people when and
+        SignpostCare is general health information and care navigation. It tells people when and
         where to seek care. It does not give a diagnosis or recommend treatment. This page explains
         how that is enforced and where its limits are.
       </PageHero>
@@ -67,7 +67,7 @@ export default function SafetyPage() {
         <h2 id="collect">What we collect</h2>
         <p>
           Everything a person enters is picked, not typed. The session lives in memory in the
-          browser tab. There is no CareCompass server and no database.
+          browser tab. There is no SignpostCare server and no database.
         </p>
         <table>
           <thead>
@@ -165,14 +165,15 @@ export default function SafetyPage() {
 
         <h2 id="positioning">Regulatory positioning, in plain words</h2>
         <p>
-          CareCompass provides general health information and care navigation. It tells people when
+          SignpostCare provides general health information and care navigation. It tells people when
           and where to seek care. It does not give a diagnosis, does not recommend treatment or
           doses, and does not replace a clinician. Its outcomes name a kind of clinician and a time
           frame, never a condition. It has not been reviewed, cleared or approved by any regulator.
         </p>
         <p>
-          This is a description of intent, not a legal opinion. Each clinic that deploys CareCompass
-          decides whether it fits its own obligations and is responsible for its clinical use.
+          This is a description of intent, not a legal opinion. Each clinic that deploys
+          SignpostCare decides whether it fits its own obligations and is responsible for its
+          clinical use.
         </p>
 
         <h2 id="relay">The optional relay</h2>

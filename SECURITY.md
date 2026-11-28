@@ -23,7 +23,7 @@ treated with the same priority. If the details are not sensitive, a public issue
 
 - **Portal:** a static export (HTML, JS, CSS). No accounts, no cookies, no analytics, no server
   code, no database.
-- **Widget:** a script that defines the `<care-compass>` custom element in Shadow DOM. Sessions
+- **Widget:** a script that defines the `<signpost-care>` custom element in Shadow DOM. Sessions
   live in memory. It never emits answers to the host page (no events, `dataLayer` or
   `postMessage` with health data).
 - **Relay (optional):** a stateless Cloudflare Worker deployed by each clinic with its own AI key.

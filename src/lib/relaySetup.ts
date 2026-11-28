@@ -69,7 +69,7 @@ export interface RelayInstructions {
 export function relayInstructions(provider: RelayProvider, origins: string): RelayInstructions {
   const p = RELAY_PROVIDERS[provider];
   const base = p.baseUrl;
-  const clone = [`git clone ${REPO_URL}.git`, `cd carecompass/relay`, `npm install`].join("\n");
+  const clone = [`git clone ${REPO_URL}.git`, `cd signpostcare/relay`, `npm install`].join("\n");
 
   const wranglerVars = [
     `[vars]`,
@@ -97,8 +97,8 @@ export function relayInstructions(provider: RelayProvider, origins: string): Rel
 
   const docker = [
     `git clone ${REPO_URL}.git`,
-    `cd carecompass`,
-    `docker build -t carecompass-relay relay`,
+    `cd signpostcare`,
+    `docker build -t signpostcare-relay relay`,
     ``,
     `# Type your key without it showing on screen or in shell history`,
     `read -rs API_KEY && export API_KEY`,
@@ -112,7 +112,7 @@ export function relayInstructions(provider: RelayProvider, origins: string): Rel
       `-e MODEL=${p.model}`,
       ...(base ? [`-e OPENAI_BASE_URL=${base}`] : []),
       `-e TRUST_PROXY=true`,
-      `carecompass-relay`,
+      `signpostcare-relay`,
     ].join(" \\\n  "),
   ].join("\n");
 

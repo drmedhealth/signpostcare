@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Sample Clinic (fictional demo)</title>
     <!--
-      Fictional clinic page for manually testing the CareCompass widget.
+      Fictional clinic page for manually testing the SignpostCare widget.
       Its own CSS is deliberately hostile (62.5% root font, global resets,
       odd fonts) to prove the widget's Shadow DOM isolation.
     -->
@@ -55,29 +55,29 @@
   <body>
     <header>
       <h1>Sample Clinic</h1>
-      <p>A fictional clinic used to demo the CareCompass widget. Not a real practice.</p>
+      <p>A fictional clinic used to demo the SignpostCare widget. Not a real practice.</p>
     </header>
     <main>
       <p class="note">
         Demo only. The floating guide (bottom-right) is embedded with one classic script tag. The
-        inline guide below uses the <code>&lt;care-compass&gt;</code> element.
+        inline guide below uses the <code>&lt;signpost-care&gt;</code> element.
       </p>
       <h2>Not sure where to go?</h2>
       <p>Use our care guide. It is anonymous and saves nothing.</p>
       <button type="button">A host-page button (styles must not leak into the widget)</button>
 
       <div class="inline-bot">
-        <care-compass
+        <signpost-care
           layout="inline"
           packs="dermatology,orthopedics"
           clinic-name="Sample Clinic"
-        ></care-compass>
+        ></signpost-care>
       </div>
     </main>
 
     <!-- The one-line embed (floating). -->
     <script
-      src="./carecompass.js"
+      src="./signpostcare.js"
       data-packs="all"
       data-clinic-name="Sample Clinic"
       data-booking-url="https://example.com/book?specialty={specialty}&urgency={urgency}&pack={pack}"

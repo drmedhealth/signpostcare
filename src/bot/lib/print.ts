@@ -36,7 +36,7 @@ export function summaryToPrintHtml(summary: ClinicianSummary, narrative?: string
       : "<p>None</p>";
   const demo = demographicsLine(summary.demographics);
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>CareCompass clinician summary</title>
+<html lang="en"><head><meta charset="utf-8"><title>SignpostCare clinician summary</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   body{font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0a0a0a;max-width:720px;margin:32px auto;padding:0 24px}

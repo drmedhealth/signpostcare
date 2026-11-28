@@ -10,7 +10,7 @@ import { NEW_PACK_URL, REPO_URL, docsUrl } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Developers",
   description:
-    "CareCompass architecture, the pack format, contributing a specialty pack, deploying the no-log relay and self-hosting the static portal.",
+    "SignpostCare architecture, the pack format, contributing a specialty pack, deploying the no-log relay and self-hosting the static portal.",
   alternates: { canonical: "/developers" },
 };
 
@@ -43,7 +43,7 @@ const LAYERS: Array<{ icon: IconName; path: string; title: string; body: string 
     icon: "Puzzle",
     path: "widget/",
     title: "Embed widget",
-    body: "A Vite build of the <care-compass> custom element in Shadow DOM, loaded by one script tag.",
+    body: "A Vite build of the <signpost-care> custom element in Shadow DOM, loaded by one script tag.",
   },
   {
     icon: "Server",
@@ -100,7 +100,7 @@ export default function DevelopersPage() {
           </>
         }
       >
-        CareCompass is a static Next.js portal, a framework-free embed and an optional relay. Every
+        SignpostCare is a static Next.js portal, a framework-free embed and an optional relay. Every
         clinical decision lives in versioned JSON packs and a deterministic engine you can test.
       </PageHero>
 
@@ -202,7 +202,7 @@ export default function DevelopersPage() {
             language="bash"
             title="Terminal"
             code={`git clone ${REPO_URL}.git
-cd carecompass
+cd signpostcare
 npm install
 npm run dev          # portal at http://localhost:3000
 npm test             # engine, packs and TriageBench

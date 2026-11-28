@@ -78,7 +78,7 @@ export function summaryToText(s: ClinicianSummary): string {
     released: "released, guideline-based",
     "clinician-reviewed": "clinician-reviewed",
   }[s.pack.reviewStatus];
-  lines.push("CareCompass clinician summary");
+  lines.push("SignpostCare clinician summary");
   lines.push(`Pack: ${s.pack.title} (${s.pack.id} v${s.pack.version}, ${review})`);
   lines.push("");
   lines.push(

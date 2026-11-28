@@ -1,8 +1,8 @@
 {
-  "name": "carecompass-relay",
+  "name": "signpostcare-relay",
   "version": "0.1.0",
   "private": true,
-  "description": "Stateless, no-log relay that lets a clinic use its own AI key with CareCompass.",
+  "description": "Stateless, no-log relay that lets a clinic use its own AI key with SignpostCare.",
   "license": "MIT",
   "type": "module",
   "engines": {

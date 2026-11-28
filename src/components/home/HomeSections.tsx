@@ -268,7 +268,7 @@ export function Privacy() {
           </>
         }
       >
-        There is no CareCompass server and no account. Close the tab and the answers are gone.
+        There is no SignpostCare server and no account. Close the tab and the answers are gone.
       </SectionHeading>
       <ul className="mt-12 grid gap-5 md:grid-cols-3">
         {PRIVACY.map((p) => (

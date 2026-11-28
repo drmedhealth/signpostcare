@@ -32,7 +32,7 @@ export class ProviderError extends Error {
 }
 
 /** The only User-Agent the relay ever sends upstream. */
-export const RELAY_USER_AGENT = "carecompass-relay";
+export const RELAY_USER_AGENT = "signpostcare-relay";
 
 /** Per-attempt upstream timeout. */
 export const UPSTREAM_TIMEOUT_MS = 20_000;

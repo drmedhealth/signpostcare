@@ -60,7 +60,7 @@ export function Footer() {
               className="text-fg hover:text-muted inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold"
             >
               <GitHubIcon size={17} />
-              drmedhealth/carecompass
+              drmedhealth/signpostcare
             </a>
           </div>
 

@@ -9,8 +9,8 @@ body:
         Packs are clinical content. New community packs start as **draft**. A pack becomes
         **released** ("Ready to use") once it is complete, guideline-sourced and passing
         TriageBench, and is marked `clinician-reviewed` only after a named, credentialed clinician
-        signs off on that exact version. Read [docs/packs.md](https://github.com/drmedhealth/carecompass/blob/main/docs/packs.md)
-        and [docs/safety.md](https://github.com/drmedhealth/carecompass/blob/main/docs/safety.md) first.
+        signs off on that exact version. Read [docs/packs.md](https://github.com/drmedhealth/signpostcare/blob/main/docs/packs.md)
+        and [docs/safety.md](https://github.com/drmedhealth/signpostcare/blob/main/docs/safety.md) first.
 
         Outcomes describe **where to go and how soon**. They must never name a condition the person
         "has" or suggest treatment.

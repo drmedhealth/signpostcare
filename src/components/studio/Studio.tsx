@@ -553,7 +553,7 @@ export function Studio() {
                   },
                   {
                     id: "element",
-                    label: "<care-compass> element",
+                    label: "<signpost-care> element",
                     content: (
                       <div className="flex flex-col gap-3">
                         <p className="text-muted text-sm">
@@ -568,7 +568,7 @@ export function Studio() {
                     id: "json",
                     label: "Config JSON",
                     content: (
-                      <CodeBlock code={json} language="json" title="carecompass.config.json" />
+                      <CodeBlock code={json} language="json" title="signpostcare.config.json" />
                     ),
                   },
                 ]}

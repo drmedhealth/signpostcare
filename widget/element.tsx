@@ -1,5 +1,5 @@
 /**
- * <care-compass> custom element: mounts <CareBot/> inside an open Shadow DOM
+ * <signpost-care> custom element: mounts <CareBot/> inside an open Shadow DOM
  * so host-page CSS can't break the bot and the bot's CSS can't leak out.
  * Attributes map to BotConfig (see attributes.ts) and are live: changing one
  * re-renders. The element never dispatches events to the host page.
@@ -45,7 +45,7 @@ function adopt(shadow: ShadowRoot) {
   shadow.appendChild(style);
 }
 
-export class CareCompassElement extends HTMLElement {
+export class SignpostCareElement extends HTMLElement {
   static get observedAttributes(): string[] {
     return [...CONFIG_ATTRIBUTE_NAMES];
   }
@@ -85,7 +85,7 @@ export class CareCompassElement extends HTMLElement {
   }
 }
 
-export function defineCareCompass(tag = "care-compass") {
+export function defineSignpostCare(tag = "signpost-care") {
   // Guard against the script being included twice.
-  if (!customElements.get(tag)) customElements.define(tag, CareCompassElement);
+  if (!customElements.get(tag)) customElements.define(tag, SignpostCareElement);
 }

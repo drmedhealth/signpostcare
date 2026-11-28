@@ -1,6 +1,6 @@
-# Contributing to CareCompass
+# Contributing to SignpostCare
 
-Thanks for your interest in improving CareCompass. This guide covers setup, conventions, and how
+Thanks for your interest in improving SignpostCare. This guide covers setup, conventions, and how
 to contribute code and clinical content. By participating you agree to the
 [Code of Conduct](CODE_OF_CONDUCT.md).
 
@@ -23,8 +23,8 @@ The product rules in [AGENTS.md](AGENTS.md) are non-negotiable. In short:
 ## Getting started
 
 ```bash
-git clone https://github.com/drmedhealth/carecompass.git
-cd carecompass
+git clone https://github.com/drmedhealth/signpostcare.git
+cd signpostcare
 npm install          # also installs the Husky pre-commit hook
 npm run dev
 ```

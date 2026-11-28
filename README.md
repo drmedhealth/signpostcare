@@ -1,20 +1,20 @@
-# CareCompass
+# SignpostCare
 
-**Free intake & care-navigation bots for every specialty.** CareCompass is an open-source portal
+**Free intake & care-navigation bots for every specialty.** SignpostCare is an open-source portal
 of anonymous, multiple-choice bots for 20 specialties. Patients tap a few answers and learn
 **where to go and how soon**, with emergencies caught first. Anonymous, nothing saved. Clinics add
 a bot to their website with **one line of code**.
 
 > [!IMPORTANT]
-> **Care navigation, not a diagnosis.** CareCompass provides general health information and care
+> **Care navigation, not a diagnosis.** SignpostCare provides general health information and care
 > navigation only. It is not medical advice, diagnosis or treatment, and it does not replace a
 > clinician. Each clinic reviews a bot's questions before going live. **If this may be an
 > emergency, call 911.**
 
-**Live site:** <https://carecompass.app> _(placeholder domain)_
+**Live site:** <https://signpostcare.com>
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/drmedhealth/carecompass)
-[![CI](https://github.com/drmedhealth/carecompass/actions/workflows/ci.yml/badge.svg)](https://github.com/drmedhealth/carecompass/actions/workflows/ci.yml)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/drmedhealth/signpostcare)
+[![CI](https://github.com/drmedhealth/signpostcare/actions/workflows/ci.yml/badge.svg)](https://github.com/drmedhealth/signpostcare/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/license-MIT-0e6e9e)
 
 ---
@@ -28,11 +28,11 @@ a bot to their website with **one line of code**.
 - **Designed to collect no personal identifiers.** Multiple choice only: no names, emails, phone
   numbers, dates of birth or free text. Age 90+ is grouped.
 - **Stores nothing.** Answers live in memory in the browser tab. No cookies, no analytics, no
-  database, no CareCompass server.
+  database, no SignpostCare server.
 - **Works without AI.** Routing, red flags and the clinician summary are fully deterministic.
 - **Bring your own key, safely.** Optional warmer wording through the clinic's own no-log relay;
   the browser never talks to an AI provider.
-- **One-tag embed.** A `<care-compass>` custom element in Shadow DOM, configured in the Studio:
+- **One-tag embed.** A `<signpost-care>` custom element in Shadow DOM, configured in the Studio:
   packs, clinic name, brand colour, theme, layout, language, booking link, phone and relay.
 - **TriageBench.** Clinical vignettes run in CI and fail the build on any under-triage.
 - **Polish.** A 3D companion and hero (with a 2D fallback and quality settings), light and dark
@@ -41,12 +41,12 @@ a bot to their website with **one line of code**.
 
 ## Quick embed
 
-Configure a bot in the **[Studio](https://carecompass.app/studio)**, or paste this before
+Configure a bot in the **[Studio](https://signpostcare.com/studio)**, or paste this before
 `</body>`:
 
 ```html
 <script
-  src="https://carecompass.app/widget/carecompass.js"
+  src="https://signpostcare.com/widget/signpostcare.js"
   data-packs="all"
   data-clinic-name="Riverside Family Clinic"
   data-brand-color="#0e6e9e"
@@ -57,8 +57,8 @@ Configure a bot in the **[Studio](https://carecompass.app/studio)**, or paste th
 Inline instead of a floating bubble:
 
 ```html
-<script src="https://carecompass.app/widget/carecompass.js" async></script>
-<care-compass packs="dermatology" start-pack="dermatology" layout="inline"></care-compass>
+<script src="https://signpostcare.com/widget/signpostcare.js" async></script>
+<signpost-care packs="dermatology" start-pack="dermatology" layout="inline"></signpost-care>
 ```
 
 | Attribute (`data-` on the script) | Values                                                      |
@@ -92,7 +92,7 @@ Install guides for WordPress, Wix, Squarespace, Webflow, Shopify and plain HTML 
 ```mermaid
 flowchart LR
   subgraph Browser["Person's browser (in-memory session)"]
-    UI["CareBot UI<br/>(portal or &lt;care-compass&gt; widget)"]
+    UI["CareBot UI<br/>(portal or &lt;signpost-care&gt; widget)"]
     Engine["Deterministic engine<br/>red flags → scoring → routing"]
     Packs[("Specialty packs<br/>(versioned data)")]
     UI <--> Engine
@@ -113,7 +113,7 @@ flowchart LR
 | `src/core/bench/`    | TriageBench vignettes.                                     |
 | `src/bot/`           | Bot UI (`<CareBot config/>`), shared by portal and widget. |
 | `src/three/`         | 3D companion and hero scenes.                              |
-| `widget/`            | Vite build of the embeddable `<care-compass>` element.     |
+| `widget/`            | Vite build of the embeddable `<signpost-care>` element.    |
 | `src/app/`           | Next.js static portal (catalog, Studio, safety, legal).    |
 | `relay/`             | Stateless no-log relay (Cloudflare Worker).                |
 
@@ -164,9 +164,9 @@ Every pack has one of three review statuses, shown on its card and page:
 - **`draft` ("Draft")**: community work in progress. New community packs start here.
 
 All bundled packs are currently **released**. The live catalog with versions, sources and any
-reviewers is at [/bots](https://carecompass.app/bots). To add one, read the
+reviewers is at [/bots](https://signpostcare.com/bots). To add one, read the
 [pack authoring guide](docs/packs.md) and open a
-[New specialty pack](https://github.com/drmedhealth/carecompass/issues/new?template=new_specialty_pack.yml)
+[New specialty pack](https://github.com/drmedhealth/signpostcare/issues/new?template=new_specialty_pack.yml)
 issue.
 
 ## TriageBench
@@ -180,8 +180,8 @@ any emergency is missed or any result is less urgent than expected. See
 Requires Node.js 22.12 or newer.
 
 ```bash
-git clone https://github.com/drmedhealth/carecompass.git
-cd carecompass
+git clone https://github.com/drmedhealth/signpostcare.git
+cd signpostcare
 npm install
 npm run dev
 ```
@@ -219,11 +219,11 @@ sure `/widget/*` sends `Access-Control-Allow-Origin: *` and
 Contributions are welcome, especially clinicians willing to review packs. Please read
 [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md) (product rules) and our
 [Code of Conduct](CODE_OF_CONDUCT.md). For security issues, see [SECURITY.md](SECURITY.md). Bugs
-and ideas: [open an issue](https://github.com/drmedhealth/carecompass/issues/new/choose).
+and ideas: [open an issue](https://github.com/drmedhealth/signpostcare/issues/new/choose).
 
 ## Support the project
 
-CareCompass is free and open source, for patients and clinics. If it helps you, donations help
+SignpostCare is free and open source, for patients and clinics. If it helps you, donations help
 cover hosting, clinician review and development time. Thank you!
 
 - [GitHub Sponsors](https://github.com/sponsors/drmedhealth)
@@ -234,9 +234,9 @@ cover hosting, clinician review and development time. Thank you!
 
 > [!WARNING]
 > Only send to the addresses shown on the official site or the official GitHub repo
-> (github.com/drmedhealth/carecompass). Forks may change them.
+> (github.com/drmedhealth/signpostcare). Forks may change them.
 
-QR codes are on the [support page](https://carecompass.app/support). Starring the repo, reviewing
+QR codes are on the [support page](https://signpostcare.com/support). Starring the repo, reviewing
 packs, reporting bugs and contributing help too.
 
 ## Credits

@@ -1,7 +1,7 @@
-# CareCompass relay as a plain Node 22 container.
+# SignpostCare relay as a plain Node 22 container.
 # Build from the relay/ folder (it is self-contained):
-#   docker build -t carecompass-relay relay
-#   docker run -p 8787:8787 -e API_KEY=... -e ALLOWED_ORIGINS=https://www.example-clinic.org carecompass-relay
+#   docker build -t signpostcare-relay relay
+#   docker run -p 8787:8787 -e API_KEY=... -e ALLOWED_ORIGINS=https://www.example-clinic.org signpostcare-relay
 
 FROM node:22-alpine AS build
 WORKDIR /app

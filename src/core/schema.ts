@@ -1,5 +1,5 @@
 /**
- * CareCompass pack format.
+ * SignpostCare pack format.
  *
  * A *pack* is one specialty bot: an ordered list of multiple-choice questions,
  * red-flag rules that can stop the flow, and the navigation outcomes it can

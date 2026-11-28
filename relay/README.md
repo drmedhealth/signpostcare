@@ -1,9 +1,9 @@
-# CareCompass relay
+# SignpostCare relay
 
-A tiny, stateless relay that lets your clinic turn on CareCompass's optional AI features with
+A tiny, stateless relay that lets your clinic turn on SignpostCare's optional AI features with
 **your own** AI provider key.
 
-CareCompass works fully without it. The bot's questions, red-flag checks, specialty and urgency
+SignpostCare works fully without it. The bot's questions, red-flag checks, specialty and urgency
 are all deterministic and run in the person's browser. The relay only adds three optional
 enhancements:
 
@@ -22,7 +22,7 @@ deterministic text.
   it server-side as an encrypted secret.
 - **The person's IP is hidden from the AI provider.** The provider only ever sees the relay. The
   relay builds every upstream request from scratch: no `X-Forwarded-For`, no cookies, no browser
-  `User-Agent` (it sends `carecompass-relay`), no `Origin` or `Referer`.
+  `User-Agent` (it sends `signpostcare-relay`), no `Origin` or `Referer`.
 - **No logs.** The relay writes nothing: no request logs, no bodies, no IPs, no console output.
   Responses are `Cache-Control: no-store`.
 - **Not an open proxy.** The browser can only pick one of three typed tasks and send structured,
@@ -30,7 +30,7 @@ deterministic text.
   prompts. Unknown fields are rejected, so a caller cannot inject its own instructions.
 - **Only your sites.** Requests must come from an origin on your exact-match allowlist.
 
-What the relay receives contains no free text and no identifiers: CareCompass has no text boxes,
+What the relay receives contains no free text and no identifiers: SignpostCare has no text boxes,
 and age, height and weight are converted to bands (for example `30-44`, BMI `25-29.9`) in the
 browser before anything is sent.
 
@@ -41,7 +41,7 @@ bot is embedded, such as `https://www.example-clinic.org`.
 
 ### Cloudflare Workers (recommended)
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/drmedhealth/carecompass/tree/main/relay)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/drmedhealth/signpostcare/tree/main/relay)
 
 Or from a clone of the repository:
 
@@ -53,8 +53,8 @@ npx wrangler secret put API_KEY
 npx wrangler deploy
 ```
 
-Wrangler prints your relay URL, for example `https://carecompass-relay.<you>.workers.dev`.
-Check it with `curl https://carecompass-relay.<you>.workers.dev/v1/health`.
+Wrangler prints your relay URL, for example `https://signpostcare-relay.<you>.workers.dev`.
+Check it with `curl https://signpostcare-relay.<you>.workers.dev/v1/health`.
 
 The `relay/` folder is self-contained: `src/shared/` is a synced copy of the portal's protocol
 (`npm run sync` regenerates it, and a test fails if it drifts), so the Deploy button and Docker
@@ -65,7 +65,7 @@ builds work from this folder alone.
 1. In Render, choose **New > Blueprint**, select your fork of the repository and set the
    Blueprint path to `relay/render.yaml`.
 2. Enter `API_KEY` and `ALLOWED_ORIGINS` when prompted (they are `sync: false` secrets).
-3. Your relay URL is the service URL, such as `https://carecompass-relay.onrender.com`.
+3. Your relay URL is the service URL, such as `https://signpostcare-relay.onrender.com`.
 
 Free Render instances sleep when idle, so the first AI call after a pause may time out (the bot
 just keeps its deterministic text).
@@ -75,12 +75,12 @@ just keeps its deterministic text).
 Build from the repository root:
 
 ```bash
-docker build -t carecompass-relay relay
+docker build -t signpostcare-relay relay
 docker run -p 8787:8787 \
   -e API_KEY=... \
   -e ALLOWED_ORIGINS=https://www.example-clinic.org \
   -e TRUST_PROXY=true \
-  carecompass-relay
+  signpostcare-relay
 ```
 
 Put it behind HTTPS (the bot refuses plain-http relays except `localhost`). Configure your reverse
@@ -107,7 +107,7 @@ as disabled.
 
 ## Connect the bot
 
-Paste the relay URL (no path), such as `https://carecompass-relay.example.workers.dev`, into the
+Paste the relay URL (no path), such as `https://signpostcare-relay.example.workers.dev`, into the
 relay field in the Studio. It ends up as the bot's `relayUrl` setting in your embed snippet; see
 the widget documentation for the exact attribute. Leave it empty to run without AI.
 

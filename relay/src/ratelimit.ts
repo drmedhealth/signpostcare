@@ -18,7 +18,7 @@ async function sha256Hex(input: string): Promise<string> {
 
 export async function clientKey(ip: string, secret: string, now: number): Promise<string> {
   const day = new Date(now).toISOString().slice(0, 10);
-  const salt = await sha256Hex(`carecompass-relay:${secret}:${day}`);
+  const salt = await sha256Hex(`signpostcare-relay:${secret}:${day}`);
   return sha256Hex(`${salt}:${ip}`);
 }
 

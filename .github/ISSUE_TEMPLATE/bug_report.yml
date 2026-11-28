@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping improve CareCompass. **Never paste API keys, relay secrets or anyone's personal health information into an issue.**
-        CareCompass is care navigation, not medical advice. In an emergency, call 911.
+        Thanks for helping improve SignpostCare. **Never paste API keys, relay secrets or anyone's personal health information into an issue.**
+        SignpostCare is care navigation, not medical advice. In an emergency, call 911.
   - type: textarea
     id: summary
     attributes:

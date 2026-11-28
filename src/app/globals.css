@@ -4,7 +4,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * CareCompass design tokens ("Paper & Ink", shared with InstantKnowledgeBot):
+ * SignpostCare design tokens ("Paper & Ink", shared with InstantKnowledgeBot):
  * warm paper light theme by default, ink dark theme, one bright accent used as
  * a FILL with --accent-fg on top (never as text on the page: use --accent-2),
  * plus blue and pink companions: --blue/--pink are FILLS with ink (--fg on light,

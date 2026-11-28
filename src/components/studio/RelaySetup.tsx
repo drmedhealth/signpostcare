@@ -201,8 +201,8 @@ export function RelaySetup({
                   />
                   <p className="text-muted text-sm leading-relaxed">
                     Wrangler prints your relay URL, like{" "}
-                    <code className={mono}>https://carecompass-relay.&lt;you&gt;.workers.dev</code>.
-                    Prefer clicking? Use the{" "}
+                    <code className={mono}>https://signpostcare-relay.&lt;you&gt;.workers.dev</code>
+                    . Prefer clicking? Use the{" "}
                     <a href={RELAY_DEPLOY_URL} target="_blank" rel="noreferrer" className="cc-link">
                       Deploy to Cloudflare
                     </a>{" "}
@@ -219,7 +219,7 @@ export function RelaySetup({
                 <div className="flex flex-col gap-4">
                   <Steps
                     items={[
-                      "Fork the CareCompass repository on GitHub.",
+                      "Fork the SignpostCare repository on GitHub.",
                       <>
                         In Render, choose <strong className="text-fg">New › Blueprint</strong>, pick
                         your fork and set the Blueprint path to{" "}
@@ -234,7 +234,7 @@ export function RelaySetup({
                       </>,
                       <>
                         Your relay URL is the service URL, like{" "}
-                        <code className={mono}>https://carecompass-relay.onrender.com</code>.
+                        <code className={mono}>https://signpostcare-relay.onrender.com</code>.
                       </>,
                     ]}
                   />
@@ -286,7 +286,7 @@ export function RelaySetup({
             inputMode="url"
             value={relayUrl}
             onChange={onRelayUrl}
-            placeholder="https://carecompass-relay.your-clinic.workers.dev"
+            placeholder="https://signpostcare-relay.your-clinic.workers.dev"
             aria-invalid={!!relayError}
             className={inputClass}
           />
