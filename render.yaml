@@ -1,0 +1,92 @@
+# Render Blueprint: deploys the CareCompass portal as a static site.
+# The portal is a static export (`npm run build` -> ./out): widget bundle in
+# out/widget/, one HTML file per route, plus 404.html. No SPA rewrite needed.
+# The optional relay is a separate service: see relay/README.md (and relay/render.yaml).
+#
+# DOMAIN: until a custom domain is set, the build uses Render's own URL
+# (RENDER_EXTERNAL_URL, e.g. https://carecompass.onrender.com) so the demo's embed
+# snippets, canonical URLs and sitemap point at the live site. After adding a custom
+# domain, set NEXT_PUBLIC_SITE_URL to it (dashboard or below) and redeploy.
+services:
+  - type: web
+    name: carecompass
+    runtime: static
+    buildCommand: npm ci && NEXT_PUBLIC_SITE_URL="${NEXT_PUBLIC_SITE_URL:-$RENDER_EXTERNAL_URL}" npm run build
+    staticPublishPath: ./out
+    pullRequestPreviewsEnabled: true
+    # domains:
+    #   - carecompass.app
+    #   - www.carecompass.app
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      # Canonical origin for metadata, sitemap, robots and the embed snippets in the Studio.
+      # Uncomment once the custom domain is live:
+      # - key: NEXT_PUBLIC_SITE_URL
+      #   value: https://your-domain.example
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=63072000; includeSubDomains; preload
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
+      # The portal itself never calls an AI provider. connect-src allows `https:` only
+      # because the Studio's live preview talks to whatever clinic relay URL is typed in
+      # (arbitrary HTTPS origins). Tighter alternative for a fork that does not need relay
+      # previews: replace `https:` with the exact relay origin(s), or with nothing.
+      - path: /*
+        name: Content-Security-Policy
+        value: >-
+          default-src 'self';
+          script-src 'self' 'unsafe-inline';
+          style-src 'self' 'unsafe-inline';
+          img-src 'self' data: blob:;
+          font-src 'self' data:;
+          worker-src 'self' blob:;
+          connect-src 'self' https:;
+          frame-ancestors 'none';
+          base-uri 'self';
+          form-action 'self';
+          object-src 'none';
+          upgrade-insecure-requests
+      # The widget is loaded by clinic websites on other origins (as a module script),
+      # so its files must be readable cross-origin. It is a script, never framed.
+      - path: /widget/*
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /widget/*
+        name: Cross-Origin-Resource-Policy
+        value: cross-origin
+      # The loader keeps a stable URL, so it is revalidated often; hashed chunks are immutable.
+      - path: /widget/carecompass.js
+        name: Cache-Control
+        value: public, max-age=300, stale-while-revalidate=86400
+      - path: /widget/assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /_next/static/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      # Generated metadata images are exported without a file extension.
+      - path: /opengraph-image
+        name: Content-Type
+        value: image/png
+      - path: /apple-icon
+        name: Content-Type
+        value: image/png
+      - path: /manifest.webmanifest
+        name: Content-Type
+        value: application/manifest+json

@@ -1,0 +1,116 @@
+name: New specialty pack
+description: Propose a new care-navigation pack (or a major revision). New packs start as draft.
+title: "[Pack] "
+labels: [pack, clinical-review]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Packs are clinical content. New community packs start as **draft**. A pack becomes
+        **released** ("Ready to use") once it is complete, guideline-sourced and passing
+        TriageBench, and is marked `clinician-reviewed` only after a named, credentialed clinician
+        signs off on that exact version. Read [docs/packs.md](https://github.com/drmedhealth/carecompass/blob/main/docs/packs.md)
+        and [docs/safety.md](https://github.com/drmedhealth/carecompass/blob/main/docs/safety.md) first.
+
+        Outcomes describe **where to go and how soon**. They must never name a condition the person
+        "has" or suggest treatment.
+  - type: dropdown
+    id: specialty
+    attributes:
+      label: Specialty
+      description: From SPECIALTY_IDS in src/core/schema.ts. Pick "Other" to propose a new id.
+      options:
+        - primary-care
+        - dermatology
+        - weight-management
+        - orthopedics
+        - cardiology
+        - gastroenterology
+        - neurology
+        - ent
+        - ophthalmology
+        - dental
+        - urology
+        - obgyn
+        - mental-health
+        - pediatrics
+        - pulmonology
+        - endocrinology
+        - allergy
+        - sleep-medicine
+        - urgent-care
+        - Other (explain in Scope)
+    validations:
+      required: true
+  - type: dropdown
+    id: audience
+    attributes:
+      label: Audience
+      options:
+        - adult
+        - caregiver-of-child
+        - any
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Which concerns does the pack cover, and which are explicitly out of scope?
+    validations:
+      required: true
+  - type: textarea
+    id: redflags
+    attributes:
+      label: Red flags
+      description: Emergency (hard stop) and urgent (same-day) presentations the pack must catch, with the action for each (911, 988, Poison Control, ER, urgent care today).
+    validations:
+      required: true
+  - type: textarea
+    id: outcomes
+    attributes:
+      label: Navigation outcomes
+      description: Specialty and default urgency for each outcome. No diagnoses.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Guidelines and references the questions and red flags are based on (with links where possible).
+    validations:
+      required: true
+  - type: input
+    id: reviewer-name
+    attributes:
+      label: Clinician reviewer name
+      description: The person who will review and sign off on the pack. It is shown publicly in the pack.
+    validations:
+      required: true
+  - type: input
+    id: reviewer-credentials
+    attributes:
+      label: Reviewer credentials and specialty
+      placeholder: e.g. MD, board-certified dermatologist
+    validations:
+      required: true
+  - type: input
+    id: reviewer-verification
+    attributes:
+      label: Verification link
+      description: A public profile that lets maintainers verify the credentials (licensing board lookup, hospital or practice page, ORCID).
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: The reviewer agrees to be named in the pack and to review each new version before it is marked reviewed.
+          required: true
+        - label: The pack is multiple choice only and asks no identifiers (demographics limited to age, sex at birth, height, weight).
+          required: true
+        - label: Outcomes say where to go and how soon, never a diagnosis or treatment.
+          required: true
+        - label: I will add TriageBench vignettes for every emergency and urgent red flag.
+          required: true

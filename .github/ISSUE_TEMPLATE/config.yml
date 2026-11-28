@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/drmedhealth/carecompass/security/advisories/new
+    about: Please report vulnerabilities privately, not in public issues. See SECURITY.md.
+  - name: Medical emergency
+    url: https://www.911.gov/
+    about: CareCompass cannot help in an emergency. Call 911 (or your local emergency number) now.

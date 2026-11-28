@@ -1,0 +1,29 @@
+# Render Blueprint for the CareCompass relay.
+# In Render: New > Blueprint, pick this repository, and set the Blueprint path to relay/render.yaml.
+services:
+  - type: web
+    name: carecompass-relay
+    runtime: node
+    rootDir: relay
+    buildCommand: npm ci --no-audit --no-fund && npm run build:node
+    startCommand: npm start
+    healthCheckPath: /v1/health
+    plan: free
+    envVars:
+      - key: API_KEY
+        sync: false # secret: entered in the Render dashboard, never committed
+      - key: ALLOWED_ORIGINS
+        sync: false # e.g. https://www.example-clinic.org,https://example-clinic.org
+      - key: PROVIDER
+        value: anthropic
+      - key: MODEL
+        value: claude-haiku-5-5
+      - key: MAX_REQUESTS_PER_MINUTE
+        value: "20"
+      - key: DISABLED
+        value: "false"
+      # Render sits behind a proxy; use the first X-Forwarded-For hop for the hashed rate-limit key.
+      - key: TRUST_PROXY
+        value: "true"
+      - key: NODE_VERSION
+        value: "22"

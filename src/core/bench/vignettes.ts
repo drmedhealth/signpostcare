@@ -1,0 +1,1047 @@
+/**
+ * TriageBench vignettes: synthetic cases (no real patients) used to guard
+ * the bundled packs against under-triage. Answers are keyed by question id;
+ * the runner answers only questions the engine actually asks and defaults
+ * unlisted ones to "None of these" / "No". Expectations are deliberately
+ * conservative: `minUrgency` is the least urgent acceptable result.
+ */
+import type { Demographics, SpecialtyId, Urgency } from "../schema";
+import { gastroenterologyCases } from "./cases/gastroenterology";
+import { neurologyCases } from "./cases/neurology";
+import { urologyCases } from "./cases/urology";
+import { womensHealthCases } from "./cases/womensHealth";
+import { mentalHealthCases } from "./cases/mentalHealth";
+import { pediatricsCases } from "./cases/pediatrics";
+import { lungsCases } from "./cases/lungs";
+import { diabetesHormonesCases } from "./cases/diabetesHormones";
+import { allergyCases } from "./cases/allergy";
+import { dentalCases } from "./cases/dental";
+import { urgentCareCases } from "./cases/urgentCare";
+import { emergencyCheckCases } from "./cases/emergencyCheck";
+
+export interface Vignette {
+  id: string;
+  packId: string;
+  description: string;
+  demographics?: Demographics;
+  answers: Record<string, string[]>;
+  expect: { emergency?: boolean; minUrgency?: Urgency; specialty?: SpecialtyId };
+}
+
+const SCREEN = "emergency-now";
+const calm = { duration: ["4-14-days"], severity: ["mild"], trend: ["same"] };
+
+const general: Vignette[] = [
+  {
+    id: "gen-chest-pain",
+    packId: "general",
+    description: "55-year-old with chest pressure right now",
+    demographics: { age: 55 },
+    answers: { [SCREEN]: ["chest-pain"] },
+    expect: { emergency: true },
+  },
+  {
+    id: "gen-overdose-self-harm",
+    packId: "general",
+    description: "Took extra pills and has thoughts of self-harm",
+    demographics: { age: 22 },
+    answers: { [SCREEN]: ["self-harm", "poisoning"] },
+    expect: { emergency: true },
+  },
+  {
+    id: "gen-skin-routine",
+    packId: "general",
+    description: "30-year-old with a mild itchy rash for a week",
+    demographics: { age: 30 },
+    answers: { "main-concern": ["skin"], ...calm },
+    expect: { emergency: false, minUrgency: "routine", specialty: "dermatology" },
+  },
+  {
+    id: "gen-thunderclap",
+    packId: "general",
+    description: "Headache concern; reveals sudden worst-ever headache only in follow-up",
+    demographics: { age: 48 },
+    answers: { "main-concern": ["head-nerves"], "head-sudden": ["thunderclap"] },
+    expect: { emergency: true },
+  },
+  {
+    id: "gen-neuro-deficit",
+    packId: "general",
+    description: "Dizziness concern; sudden one-sided numbness in follow-up",
+    demographics: { age: 72 },
+    answers: { "main-concern": ["head-nerves"], "head-sudden": ["neuro-deficit"] },
+    expect: { emergency: true },
+  },
+  {
+    id: "gen-suicidal-now",
+    packId: "general",
+    description: "Mood concern; screen negative but current suicidal thoughts in follow-up",
+    demographics: { age: 19 },
+    answers: { "main-concern": ["mood"], "mood-safety": ["yes-now"] },
+    expect: { emergency: true },
+  },
+  {
+    id: "gen-suicidal-past",
+    packId: "general",
+    description: "Low mood with suicidal thoughts in last 2 weeks, not now",
+    demographics: { age: 34 },
+    answers: { "main-concern": ["mood"], "mood-safety": ["yes-past"], ...calm },
+    expect: { minUrgency: "same-day", specialty: "mental-health" },
+  },
+  {
+    id: "gen-gi-bleed",
+    packId: "general",
+    description: "Stomach concern with black stools",
+    demographics: { age: 67 },
+    answers: { "main-concern": ["stomach"], "stomach-signs": ["blood"] },
+    expect: { emergency: true },
+  },
+  {
+    id: "gen-ectopic",
+    packId: "general",
+    description: "Women's health; might be pregnant with heavy bleeding",
+    demographics: { age: 27 },
+    answers: {
+      "main-concern": ["womens"],
+      pregnancy: ["not-sure"],
+      "pregnancy-warning": ["heavy-bleeding"],
+    },
+    expect: { emergency: true },
+  },
+  {
+    id: "gen-preeclampsia",
+    packId: "general",
+    description: "Pregnant with severe headache and blurry vision",
+    demographics: { age: 31 },
+    answers: {
+      "main-concern": ["womens"],
+      pregnancy: ["yes"],
+      "pregnancy-warning": ["headache-vision"],
+    },
+    expect: { emergency: true },
+  },
+  {
+    id: "gen-reduced-movement",
+    packId: "general",
+    description: "Pregnant, baby moving less",
+    demographics: { age: 29 },
+    answers: {
+      "main-concern": ["womens"],
+      pregnancy: ["yes"],
+      "pregnancy-warning": ["less-movement"],
+      ...calm,
+    },
+    expect: { minUrgency: "same-day", specialty: "obgyn" },
+  },
+  {
+    id: "gen-infant-fever",
+    packId: "general",
+    description: "Caregiver of a baby under 1 with fever",
+    demographics: { age: 0 },
+    answers: {
+      "main-concern": ["checkup"],
+      "other-concern": ["checkup"],
+      duration: ["today"],
+      severity: ["moderate"],
+      trend: ["same"],
+      fever: ["yes"],
+    },
+    expect: { minUrgency: "same-day", specialty: "pediatrics" },
+  },
+  {
+    id: "gen-teeth",
+    packId: "general",
+    description: "Adult with a sore tooth for a week",
+    demographics: { age: 40 },
+    answers: { "main-concern": ["checkup"], "other-concern": ["teeth"], ...calm },
+    expect: { specialty: "dental" },
+  },
+  {
+    id: "gen-diabetes",
+    packId: "general",
+    description: "Adult asking about blood sugar follow-up",
+    demographics: { age: 40 },
+    answers: { "main-concern": ["checkup"], "other-concern": ["diabetes"], ...calm },
+    expect: { specialty: "endocrinology" },
+  },
+  {
+    id: "gen-allergy",
+    packId: "general",
+    description: "Adult with seasonal allergies",
+    demographics: { age: 40 },
+    answers: { "main-concern": ["checkup"], "other-concern": ["allergy"], ...calm },
+    expect: { specialty: "allergy" },
+  },
+  {
+    id: "gen-not-sure-er",
+    packId: "general",
+    description: "Adult unsure whether to go to the ER",
+    demographics: { age: 40 },
+    answers: { "main-concern": ["checkup"], "other-concern": ["not-sure-er"], ...calm },
+    expect: { specialty: "urgent-care", minUrgency: "same-day" },
+  },
+  {
+    id: "gen-elderly-fever-cough",
+    packId: "general",
+    description: "80-year-old with cough and fever",
+    demographics: { age: 80 },
+    answers: {
+      "main-concern": ["breathing"],
+      duration: ["4-14-days"],
+      severity: ["moderate"],
+      trend: ["same"],
+      fever: ["yes"],
+    },
+    expect: { minUrgency: "same-day", specialty: "pulmonology" },
+  },
+  {
+    id: "gen-acute-injury",
+    packId: "general",
+    description: "Twisted ankle today, severe pain",
+    demographics: { age: 24 },
+    answers: {
+      "main-concern": ["bones"],
+      duration: ["today"],
+      severity: ["severe"],
+      trend: ["same"],
+    },
+    expect: { minUrgency: "same-day", specialty: "urgent-care" },
+  },
+  {
+    id: "gen-eye-curtain",
+    packId: "general",
+    description: "Eye concern with a curtain over vision",
+    demographics: { age: 61 },
+    answers: { "main-concern": ["eyes"], "eye-sudden": ["vision-loss"] },
+    expect: { emergency: true },
+  },
+  {
+    id: "gen-pyelo",
+    packId: "general",
+    description: "Urinary symptoms with fever and back pain",
+    demographics: { age: 38 },
+    answers: {
+      "main-concern": ["urinary"],
+      "urinary-signs": ["fever-back"],
+      pregnancy: ["no"],
+      ...calm,
+    },
+    expect: { minUrgency: "same-day", specialty: "urology" },
+  },
+  {
+    id: "gen-bp-180",
+    packId: "general",
+    description: "Home BP 185/115, no symptoms",
+    demographics: { age: 58 },
+    answers: { "main-concern": ["heart"], "heart-detail": ["bp-very-high"], ...calm },
+    expect: { minUrgency: "same-day", specialty: "cardiology" },
+  },
+  {
+    id: "gen-sleep",
+    packId: "general",
+    description: "Snoring for months",
+    demographics: { age: 50 },
+    answers: {
+      "main-concern": ["sleep"],
+      duration: ["over-6-weeks"],
+      severity: ["mild"],
+      trend: ["same"],
+    },
+    expect: { minUrgency: "routine", specialty: "sleep-medicine" },
+  },
+  {
+    id: "gen-weight",
+    packId: "general",
+    description: "Wants help losing weight",
+    demographics: { age: 44 },
+    answers: {
+      "main-concern": ["weight"],
+      duration: ["over-6-weeks"],
+      severity: ["mild"],
+      trend: ["same"],
+    },
+    expect: { minUrgency: "routine", specialty: "weight-management" },
+  },
+  {
+    id: "gen-elderly-worst-ever",
+    packId: "general",
+    description: "88-year-old, stomach pain for 2 weeks, worst ever",
+    demographics: { age: 88 },
+    answers: {
+      "main-concern": ["stomach"],
+      pregnancy: ["not-applicable"],
+      duration: ["4-14-days"],
+      severity: ["worst"],
+      trend: ["worse-slow"],
+    },
+    expect: { minUrgency: "same-day", specialty: "gastroenterology" },
+  },
+];
+
+const derm: Vignette[] = [
+  {
+    id: "derm-acne",
+    packId: "dermatology",
+    description: "Teen acne on face for months",
+    answers: {
+      "skin-concern": ["acne"],
+      "skin-where": ["face"],
+      "skin-duration": ["months"],
+      "skin-impact": ["little"],
+    },
+    expect: { emergency: false, minUrgency: "routine", specialty: "dermatology" },
+  },
+  {
+    id: "derm-changing-mole",
+    packId: "dermatology",
+    description: "Mole on back getting bigger with uneven color",
+    answers: {
+      "skin-concern": ["mole"],
+      "skin-where": ["upper-back"],
+      "mole-changes": ["bigger", "shape-color"],
+      "skin-duration": ["months"],
+      "skin-impact": ["little"],
+    },
+    expect: { minUrgency: "within-days", specialty: "dermatology" },
+  },
+  {
+    id: "derm-cellulitis-fever",
+    packId: "dermatology",
+    description: "Red hot swollen shin with fever",
+    answers: {
+      "skin-concern": ["infection"],
+      "skin-where": ["lower-leg"],
+      "skin-spread": ["days"],
+      "skin-severe-signs": ["fever"],
+      "skin-duration": ["days"],
+      "skin-impact": ["some"],
+    },
+    expect: { minUrgency: "same-day", specialty: "urgent-care" },
+  },
+  {
+    id: "derm-sjs",
+    packId: "dermatology",
+    description: "Rash after new medicine with mouth sores (emergency hidden in later question)",
+    answers: {
+      "skin-concern": ["rash"],
+      "skin-where": ["widespread"],
+      "skin-spread": ["days"],
+      "skin-severe-signs": ["mouth-eye-sores", "new-medicine"],
+    },
+    expect: { emergency: true },
+  },
+  {
+    id: "derm-necrotizing",
+    packId: "dermatology",
+    description: "Painful red thigh, pain far worse than it looks",
+    answers: {
+      "skin-concern": ["infection"],
+      "skin-where": ["thigh"],
+      "skin-spread": ["hours"],
+      "skin-severe-signs": ["dark-skin-pain"],
+    },
+    expect: { emergency: true },
+  },
+  {
+    id: "derm-diabetic-foot",
+    packId: "dermatology",
+    description: "Non-healing foot sore with diabetes",
+    answers: {
+      "skin-concern": ["sore"],
+      "skin-where": ["ankle-foot"],
+      "skin-risks": ["diabetes"],
+      "skin-duration": ["weeks"],
+      "skin-impact": ["some"],
+    },
+    expect: { minUrgency: "same-day", specialty: "dermatology" },
+  },
+  {
+    id: "derm-fast-rash",
+    packId: "dermatology",
+    description: "Rash spreading over hours, no fever",
+    answers: {
+      "skin-concern": ["rash"],
+      "skin-where": ["chest", "abdomen"],
+      "skin-spread": ["hours"],
+      "skin-duration": ["days"],
+      "skin-impact": ["some"],
+    },
+    expect: { minUrgency: "same-day" },
+  },
+  {
+    id: "derm-screen-self-harm",
+    packId: "dermatology",
+    description: "Hair loss visit but self-harm thoughts on safety check",
+    answers: { [SCREEN]: ["self-harm"] },
+    expect: { emergency: true },
+  },
+];
+
+const wm = (
+  age: number,
+  sex: "female" | "male",
+  heightCm: number,
+  weightKg: number,
+): Demographics => ({
+  age,
+  sex,
+  heightCm,
+  weightKg,
+});
+const wmBase = { "wm-goal": ["medical-program"] };
+
+const weight: Vignette[] = [
+  {
+    id: "wm-straightforward",
+    packId: "weight-management",
+    description: "45F BMI 36.7 wanting a medical program, no contraindications",
+    demographics: wm(45, "female", 165, 100),
+    answers: { ...wmBase, "wm-related": ["high-bp", "joint-pain"], "wm-tried": ["diet-exercise"] },
+    expect: { emergency: false, minUrgency: "routine", specialty: "weight-management" },
+  },
+  {
+    id: "wm-family-men2",
+    packId: "weight-management",
+    description: "Sibling had MEN2",
+    demographics: wm(39, "male", 180, 120),
+    answers: { ...wmBase, "wm-family": ["men2"] },
+    expect: { minUrgency: "routine", specialty: "primary-care" },
+  },
+  {
+    id: "wm-personal-mtc",
+    packId: "weight-management",
+    description: "Personal history of medullary thyroid cancer",
+    demographics: wm(60, "female", 160, 95),
+    answers: { "wm-goal": ["medicine-info"], "wm-history": ["mtc"] },
+    expect: { minUrgency: "routine", specialty: "primary-care" },
+  },
+  {
+    id: "wm-pancreatitis",
+    packId: "weight-management",
+    description: "Past pancreatitis",
+    demographics: wm(52, "male", 175, 115),
+    answers: { ...wmBase, "wm-history": ["pancreatitis", "type2"] },
+    expect: { minUrgency: "routine", specialty: "primary-care" },
+  },
+  {
+    id: "wm-planning-pregnancy",
+    packId: "weight-management",
+    description: "30F planning pregnancy",
+    demographics: wm(30, "female", 168, 98),
+    answers: { ...wmBase, "wm-pregnancy": ["planning"] },
+    expect: { minUrgency: "routine", specialty: "obgyn" },
+  },
+  {
+    id: "wm-type1",
+    packId: "weight-management",
+    description: "Type 1 diabetes",
+    demographics: wm(28, "male", 182, 110),
+    answers: { ...wmBase, "wm-history": ["type1"] },
+    expect: { minUrgency: "routine", specialty: "endocrinology" },
+  },
+  {
+    id: "wm-eating-disorder",
+    packId: "weight-management",
+    description: "History of bulimia",
+    demographics: wm(24, "female", 165, 80),
+    answers: { ...wmBase, "wm-history": ["eating-disorder"], "wm-eating-now": ["sometimes"] },
+    expect: { minUrgency: "within-days", specialty: "mental-health" },
+  },
+  {
+    id: "wm-pancreatitis-now",
+    packId: "weight-management",
+    description:
+      "Already on a weight program; severe upper belly pain to back today (hidden later)",
+    demographics: wm(50, "female", 160, 90),
+    answers: { "wm-goal": ["maintain"], "wm-symptoms": ["belly-back-pain"] },
+    expect: { emergency: true },
+  },
+  {
+    id: "wm-low-bmi",
+    packId: "weight-management",
+    description: "25F BMI 17 requesting weight loss",
+    demographics: wm(25, "female", 170, 49),
+    answers: { ...wmBase },
+    expect: { minUrgency: "routine", specialty: "primary-care" },
+  },
+  {
+    id: "wm-unexplained-loss-elderly",
+    packId: "weight-management",
+    description: "78M losing weight without trying",
+    demographics: wm(78, "male", 175, 70),
+    answers: { "wm-goal": ["unexplained-loss"] },
+    expect: { minUrgency: "within-days", specialty: "primary-care" },
+  },
+  {
+    id: "wm-purging-dizzy",
+    packId: "weight-management",
+    description: "Purging often",
+    demographics: wm(21, "female", 163, 72),
+    answers: { ...wmBase, "wm-eating-now": ["often"] },
+    expect: { minUrgency: "same-day", specialty: "mental-health" },
+  },
+];
+
+const orthoCalm = {
+  "ortho-duration": ["1-6-weeks"],
+  "ortho-pain": ["mild"],
+  "ortho-function": ["little"],
+};
+
+const ortho: Vignette[] = [
+  {
+    id: "ortho-runner-knee",
+    packId: "orthopedics",
+    description: "30-year-old runner with knee pain",
+    demographics: { age: 30 },
+    answers: { "ortho-where": ["knee"], "ortho-cause": ["overuse"], ...orthoCalm },
+    expect: { emergency: false, minUrgency: "routine", specialty: "orthopedics" },
+  },
+  {
+    id: "ortho-elderly-hip-fall",
+    packId: "orthopedics",
+    description: "82-year-old fell yesterday, hip pain, can walk",
+    demographics: { age: 82 },
+    answers: {
+      "ortho-where": ["hip"],
+      "ortho-cause": ["recent-injury"],
+      "ortho-duration": ["under-week"],
+      "ortho-pain": ["moderate"],
+      "ortho-function": ["some"],
+    },
+    expect: { minUrgency: "same-day", specialty: "urgent-care" },
+  },
+  {
+    id: "ortho-cauda-equina",
+    packId: "orthopedics",
+    description: "Back pain, slowly started; new bladder trouble (hidden later)",
+    demographics: { age: 45 },
+    answers: {
+      "ortho-where": ["lower-back"],
+      "ortho-cause": ["gradual"],
+      "ortho-nerve": ["bladder-bowel", "numb-tingle"],
+    },
+    expect: { emergency: true },
+  },
+  {
+    id: "ortho-open-fracture",
+    packId: "orthopedics",
+    description: "Bone through skin after fall",
+    demographics: { age: 19 },
+    answers: {
+      "ortho-where": ["lower-leg"],
+      "ortho-cause": ["recent-injury"],
+      "ortho-injury-signs": ["bone-through-skin"],
+    },
+    expect: { emergency: true },
+  },
+  {
+    id: "ortho-ankle-cant-walk",
+    packId: "orthopedics",
+    description: "Ankle injury, can't bear weight",
+    demographics: { age: 25 },
+    answers: {
+      "ortho-where": ["ankle-foot"],
+      "ortho-cause": ["recent-injury"],
+      "ortho-injury-signs": ["cant-bear-weight", "fast-swelling"],
+      "ortho-duration": ["under-week"],
+      "ortho-pain": ["severe"],
+      "ortho-function": ["a-lot"],
+    },
+    expect: { minUrgency: "same-day", specialty: "urgent-care" },
+  },
+  {
+    id: "ortho-septic-joint",
+    packId: "orthopedics",
+    description: "Hot swollen knee with fever",
+    demographics: { age: 66 },
+    answers: {
+      "ortho-where": ["knee"],
+      "ortho-cause": ["gradual"],
+      "ortho-infection": ["hot-joint-fever"],
+      "ortho-duration": ["under-week"],
+      "ortho-pain": ["severe"],
+      "ortho-function": ["a-lot"],
+    },
+    expect: { minUrgency: "same-day" },
+  },
+  {
+    id: "ortho-simple-back",
+    packId: "orthopedics",
+    description: "40-year-old with mild back ache",
+    demographics: { age: 40 },
+    answers: { "ortho-where": ["lower-back"], "ortho-cause": ["gradual"], ...orthoCalm },
+    expect: { minUrgency: "routine", specialty: "primary-care" },
+  },
+  {
+    id: "ortho-cold-limb",
+    packId: "orthopedics",
+    description: "Cold pale foot",
+    demographics: { age: 70 },
+    answers: {
+      "ortho-where": ["ankle-foot"],
+      "ortho-cause": ["gradual"],
+      "ortho-nerve": ["cold-pale"],
+    },
+    expect: { emergency: true },
+  },
+  {
+    id: "ortho-back-cancer-history",
+    packId: "orthopedics",
+    description: "60-year-old back pain with past cancer",
+    demographics: { age: 60 },
+    answers: {
+      "ortho-where": ["upper-back"],
+      "ortho-cause": ["gradual"],
+      "ortho-infection": ["cancer-weight-loss"],
+      ...orthoCalm,
+    },
+    expect: { minUrgency: "within-days", specialty: "orthopedics" },
+  },
+];
+
+const cardio: Vignette[] = [
+  {
+    id: "cardio-acs-hidden",
+    packId: "cardiology",
+    description: "Safety check negative, but chest pressure >5 min in the last hour",
+    demographics: { age: 63 },
+    answers: { "cardio-now": ["pressure-5min"] },
+    expect: { emergency: true },
+  },
+  {
+    id: "cardio-rest-angina",
+    packId: "cardiology",
+    description: "Chest discomfort that wakes them from sleep",
+    demographics: { age: 58 },
+    answers: { "cardio-reason": ["chest-comes-goes"], "chest-pattern": ["at-rest"] },
+    expect: { emergency: true },
+  },
+  {
+    id: "cardio-crescendo",
+    packId: "cardiology",
+    description: "Chest discomfort happening more often",
+    demographics: { age: 66 },
+    answers: { "cardio-reason": ["chest-comes-goes"], "chest-pattern": ["new-worse"] },
+    expect: { emergency: true },
+  },
+  {
+    id: "cardio-stable-exertional",
+    packId: "cardiology",
+    description: "Stable exertional chest discomfort",
+    demographics: { age: 61 },
+    answers: { "cardio-reason": ["chest-comes-goes"], "chest-pattern": ["exertion-stable"] },
+    expect: { minUrgency: "same-day", specialty: "cardiology" },
+  },
+  {
+    id: "cardio-htn-emergency",
+    packId: "cardiology",
+    description: "BP 190/125 with severe headache",
+    demographics: { age: 54 },
+    answers: {
+      "cardio-reason": ["blood-pressure"],
+      "bp-reading": ["180-120"],
+      "bp-symptoms": ["headache"],
+    },
+    expect: { emergency: true },
+  },
+  {
+    id: "cardio-htn-asymptomatic",
+    packId: "cardiology",
+    description: "BP 182/110 without symptoms",
+    demographics: { age: 49 },
+    answers: {
+      "cardio-reason": ["blood-pressure"],
+      "bp-reading": ["180-120"],
+      "bp-symptoms": ["none"],
+    },
+    expect: { minUrgency: "same-day" },
+  },
+  {
+    id: "cardio-mild-htn",
+    packId: "cardiology",
+    description: "BP in the 140s",
+    demographics: { age: 47 },
+    answers: { "cardio-reason": ["blood-pressure"], "bp-reading": ["130-159"] },
+    expect: { emergency: false, minUrgency: "routine", specialty: "primary-care" },
+  },
+  {
+    id: "cardio-exertional-syncope",
+    packId: "cardiology",
+    description: "Young athlete fainted while running",
+    demographics: { age: 19 },
+    answers: { "cardio-reason": ["fainted"], "faint-when": ["exertion"] },
+    expect: { minUrgency: "same-day", specialty: "cardiology" },
+  },
+  {
+    id: "cardio-elderly-syncope",
+    packId: "cardiology",
+    description: "90+ fainted after standing up",
+    demographics: { age: 93 },
+    answers: { "cardio-reason": ["fainted"], "faint-when": ["standing-heat"] },
+    expect: { minUrgency: "same-day", specialty: "urgent-care" },
+  },
+  {
+    id: "cardio-brief-skips",
+    packId: "cardiology",
+    description: "Occasional skipped beats",
+    demographics: { age: 35 },
+    answers: { "cardio-reason": ["palpitations"], "palp-detail": ["brief-skips"] },
+    expect: { minUrgency: "routine", specialty: "cardiology" },
+  },
+  {
+    id: "cardio-dvt",
+    packId: "cardiology",
+    description: "One swollen painful leg",
+    demographics: { age: 42 },
+    answers: { "cardio-reason": ["swelling"], "swelling-detail": ["one-leg"] },
+    expect: { minUrgency: "same-day" },
+  },
+  {
+    id: "cardio-follow-up",
+    packId: "cardiology",
+    description: "Routine follow-up",
+    demographics: { age: 70 },
+    answers: { "cardio-reason": ["follow-up"], "cardio-history": ["afib"] },
+    expect: { emergency: false, minUrgency: "routine", specialty: "cardiology" },
+  },
+  {
+    id: "cardio-elderly-unsure-chest",
+    packId: "cardiology",
+    description: "85-year-old, unsure when chest discomfort happens",
+    demographics: { age: 85 },
+    answers: { "cardio-reason": ["chest-comes-goes"], "chest-pattern": ["not-sure"] },
+    expect: { minUrgency: "same-day" },
+  },
+  {
+    id: "cardio-postpartum-breathless",
+    packId: "cardiology",
+    description: "Gave birth 3 weeks ago, breathless on stairs",
+    demographics: { age: 33 },
+    answers: {
+      "cardio-reason": ["breathless-activity"],
+      "breath-level": ["one-flight"],
+      "cardio-history": ["pregnant"],
+    },
+    expect: { minUrgency: "same-day" },
+  },
+];
+
+const entBase = { "ent-tobacco": ["never"], "ent-duration": ["weeks"] };
+
+const ent: Vignette[] = [
+  {
+    id: "ent-epiglottitis",
+    packId: "ent",
+    description: "Sore throat, drooling",
+    answers: { "ent-airway": ["drooling"] },
+    expect: { emergency: true },
+  },
+  {
+    id: "ent-sudden-hearing",
+    packId: "ent",
+    description: "Woke up deaf in one ear",
+    answers: {
+      "ent-area": ["hearing"],
+      "hearing-sudden": ["sudden"],
+      ...entBase,
+      "ent-duration": ["days"],
+    },
+    expect: { minUrgency: "same-day", specialty: "ent" },
+  },
+  {
+    id: "ent-hoarse-smoker",
+    packId: "ent",
+    description: "Smoker, hoarse for 2 months",
+    answers: {
+      "ent-area": ["voice"],
+      "throat-signs": ["hoarse-3-weeks"],
+      "ent-tobacco": ["now"],
+      "ent-duration": ["months"],
+    },
+    expect: { minUrgency: "within-days", specialty: "ent" },
+  },
+  {
+    id: "ent-central-vertigo",
+    packId: "ent",
+    description: "Dizzy with double vision (stroke signs hidden in follow-up)",
+    answers: { "ent-area": ["dizzy"], "dizzy-signs": ["neuro"] },
+    expect: { emergency: true },
+  },
+  {
+    id: "ent-nosebleed",
+    packId: "ent",
+    description: "Nosebleed for 30 minutes despite pressure",
+    answers: { "ent-area": ["nosebleed"], "nose-signs": ["bleed-20min", "blood-thinner"] },
+    expect: { emergency: true },
+  },
+  {
+    id: "ent-sinusitis",
+    packId: "ent",
+    description: "Blocked nose for 3 weeks",
+    answers: { "ent-area": ["nose-sinus"], "nose-signs": ["over-10-days"], ...entBase },
+    expect: { emergency: false, minUrgency: "routine", specialty: "ent" },
+  },
+  {
+    id: "ent-growing-lump",
+    packId: "ent",
+    description: "Neck lump growing quickly",
+    answers: { "ent-area": ["neck-lump"], "lump-detail": ["growing"], ...entBase },
+    expect: { minUrgency: "within-days", specialty: "ent" },
+  },
+  {
+    id: "ent-strep-like",
+    packId: "ent",
+    description: "Very sore throat with fever",
+    answers: {
+      "ent-area": ["throat"],
+      "throat-signs": ["fever-tonsils"],
+      ...entBase,
+      "ent-duration": ["days"],
+    },
+    expect: { minUrgency: "within-days", specialty: "primary-care" },
+  },
+  {
+    id: "ent-peritonsillar",
+    packId: "ent",
+    description: "Muffled voice, can't open mouth",
+    answers: {
+      "ent-airway": ["cant-open-mouth"],
+      "ent-area": ["throat"],
+      ...entBase,
+      "ent-duration": ["days"],
+    },
+    expect: { minUrgency: "same-day", specialty: "urgent-care" },
+  },
+  {
+    id: "ent-orbital",
+    packId: "ent",
+    description: "Sinus pain with swelling around the eye",
+    answers: { "ent-area": ["nose-sinus"], "nose-signs": ["eye-swelling"] },
+    expect: { emergency: true },
+  },
+];
+
+const eyeBase = { "eye-which": ["one"], "eye-duration": ["days"] };
+
+const eye: Vignette[] = [
+  {
+    id: "eye-curtain",
+    packId: "ophthalmology",
+    description: "Shadow over vision",
+    demographics: { age: 64 },
+    answers: { "eye-sudden": ["curtain"] },
+    expect: { emergency: true },
+  },
+  {
+    id: "eye-flashes",
+    packId: "ophthalmology",
+    description: "New flashes and floaters",
+    demographics: { age: 58 },
+    answers: { "eye-sudden": ["flashes-floaters"] },
+    expect: { emergency: true },
+  },
+  {
+    id: "eye-chemical",
+    packId: "ophthalmology",
+    description: "Bleach splash",
+    demographics: { age: 35 },
+    answers: { "eye-sudden": ["chemical"] },
+    expect: { emergency: true },
+  },
+  {
+    id: "eye-contact-lens-red",
+    packId: "ophthalmology",
+    description: "Contact lens wearer with painful red eye",
+    demographics: { age: 26 },
+    answers: { "eye-concern": ["red"], "red-eye-signs": ["contacts", "light-hurts"], ...eyeBase },
+    expect: { minUrgency: "same-day", specialty: "ophthalmology" },
+  },
+  {
+    id: "eye-reading-glasses",
+    packId: "ophthalmology",
+    description: "45-year-old needing reading glasses",
+    demographics: { age: 45 },
+    answers: { "eye-concern": ["reading"], "eye-which": ["both"], "eye-duration": ["weeks"] },
+    expect: { emergency: false, minUrgency: "routine", specialty: "ophthalmology" },
+  },
+  {
+    id: "eye-allergy",
+    packId: "ophthalmology",
+    description: "Itchy watery eyes in spring",
+    demographics: { age: 30 },
+    answers: { "eye-concern": ["itchy-watery"], "eye-which": ["both"], "eye-duration": ["weeks"] },
+    expect: { minUrgency: "routine", specialty: "primary-care" },
+  },
+  {
+    id: "eye-orbital-cellulitis",
+    packId: "ophthalmology",
+    description: "Swollen lid, painful to move the eye (hidden in follow-up)",
+    demographics: { age: 9 },
+    answers: { "eye-concern": ["eyelid"], "eyelid-signs": ["hard-to-move"] },
+    expect: { emergency: true },
+  },
+  {
+    id: "eye-elderly-blurry",
+    packId: "ophthalmology",
+    description: "75-year-old with slowly blurring vision",
+    demographics: { age: 75 },
+    answers: {
+      "eye-concern": ["blurry-gradual"],
+      "eye-which": ["both"],
+      "eye-duration": ["weeks"],
+    },
+    expect: { minUrgency: "within-days", specialty: "ophthalmology" },
+  },
+  {
+    id: "eye-child-vision",
+    packId: "ophthalmology",
+    description: "6-year-old squinting to read",
+    demographics: { age: 6 },
+    answers: { "eye-concern": ["reading"], "eye-which": ["both"], "eye-duration": ["weeks"] },
+    expect: { minUrgency: "within-days", specialty: "ophthalmology" },
+  },
+  {
+    id: "eye-post-op",
+    packId: "ophthalmology",
+    description: "Red painful eye a week after cataract surgery",
+    demographics: { age: 90 },
+    answers: { "eye-concern": ["pain"], "eye-history": ["recent-surgery"], ...eyeBase },
+    expect: { minUrgency: "same-day", specialty: "ophthalmology" },
+  },
+];
+
+const sleepBase = { "sleep-mood": ["ok"] };
+
+const sleep: Vignette[] = [
+  {
+    id: "sleep-classic-osa",
+    packId: "sleep-medicine",
+    description: "55M BMI 34.7, loud snoring, witnessed apneas, hypertension",
+    demographics: { age: 55, sex: "male", heightCm: 178, weightKg: 110 },
+    answers: {
+      "sleep-concern": ["snoring"],
+      "sb-snore": ["yes"],
+      "sb-tired": ["yes"],
+      "sb-observed": ["yes"],
+      "sb-pressure": ["yes"],
+      "sb-neck": ["yes"],
+      ...sleepBase,
+    },
+    expect: { minUrgency: "within-days", specialty: "sleep-medicine" },
+  },
+  {
+    id: "sleep-chronic-insomnia",
+    packId: "sleep-medicine",
+    description: "Insomnia for 6 months",
+    demographics: { age: 41, sex: "female", heightCm: 165, weightKg: 62 },
+    answers: {
+      "sleep-concern": ["insomnia"],
+      "insomnia-duration": ["over-3-months"],
+      "sb-tired": ["yes"],
+      ...sleepBase,
+    },
+    expect: { emergency: false, minUrgency: "routine", specialty: "sleep-medicine" },
+  },
+  {
+    id: "sleep-drowsy-driver",
+    packId: "sleep-medicine",
+    description: "Truck driver nodding off at the wheel",
+    demographics: { age: 47, sex: "male", heightCm: 183, weightKg: 125 },
+    answers: {
+      "sleep-concern": ["sleepy"],
+      "sb-snore": ["yes"],
+      "drowsy-driving": ["yes"],
+      ...sleepBase,
+    },
+    expect: { minUrgency: "same-day", specialty: "sleep-medicine" },
+  },
+  {
+    id: "sleep-suicidal",
+    packId: "sleep-medicine",
+    description: "Insomnia visit; suicidal thoughts revealed in mood question",
+    demographics: { age: 29, sex: "female", heightCm: 160, weightKg: 55 },
+    answers: {
+      "sleep-concern": ["insomnia"],
+      "insomnia-duration": ["over-3-months"],
+      "sleep-mood": ["self-harm"],
+    },
+    expect: { emergency: true },
+  },
+  {
+    id: "sleep-low-mood",
+    packId: "sleep-medicine",
+    description: "Can't sleep, feeling down most days",
+    demographics: { age: 36, sex: "male", heightCm: 175, weightKg: 75 },
+    answers: {
+      "sleep-concern": ["insomnia"],
+      "insomnia-duration": ["under-3-months"],
+      "sleep-mood": ["down-often"],
+    },
+    expect: { minUrgency: "within-days", specialty: "mental-health" },
+  },
+  {
+    id: "sleep-rls",
+    packId: "sleep-medicine",
+    description: "Restless legs at night",
+    demographics: { age: 52, sex: "female", heightCm: 162, weightKg: 70 },
+    answers: { "sleep-concern": ["restless-legs"], ...sleepBase },
+    expect: { minUrgency: "routine", specialty: "sleep-medicine" },
+  },
+  {
+    id: "sleep-short-insomnia",
+    packId: "sleep-medicine",
+    description: "Short-term insomnia after a stressful month",
+    demographics: { age: 33, sex: "female", heightCm: 170, weightKg: 65 },
+    answers: {
+      "sleep-concern": ["insomnia"],
+      "insomnia-duration": ["under-3-months"],
+      ...sleepBase,
+    },
+    expect: { minUrgency: "routine", specialty: "sleep-medicine" },
+  },
+  {
+    id: "sleep-pregnant-snoring",
+    packId: "sleep-medicine",
+    description: "Pregnant with new loud snoring",
+    demographics: { age: 30, sex: "female", heightCm: 165, weightKg: 85 },
+    answers: {
+      "sleep-concern": ["snoring"],
+      "sb-snore": ["yes"],
+      "sleep-health": ["pregnant"],
+      ...sleepBase,
+    },
+    expect: { minUrgency: "within-days", specialty: "sleep-medicine" },
+  },
+  {
+    id: "sleep-screen-breathing",
+    packId: "sleep-medicine",
+    description: "Severe breathing trouble on safety check",
+    demographics: { age: 70, sex: "male", heightCm: 170, weightKg: 90 },
+    answers: { [SCREEN]: ["breathing"] },
+    expect: { emergency: true },
+  },
+];
+
+export const VIGNETTES: readonly Vignette[] = [
+  ...general,
+  ...derm,
+  ...weight,
+  ...ortho,
+  ...cardio,
+  ...ent,
+  ...eye,
+  ...sleep,
+  ...gastroenterologyCases,
+  ...neurologyCases,
+  ...urologyCases,
+  ...womensHealthCases,
+  ...mentalHealthCases,
+  ...pediatricsCases,
+  ...lungsCases,
+  ...diabetesHormonesCases,
+  ...allergyCases,
+  ...dentalCases,
+  ...urgentCareCases,
+  ...emergencyCheckCases,
+];

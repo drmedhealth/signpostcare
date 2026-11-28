@@ -1,0 +1,151 @@
+import type { Vignette } from "../vignettes";
+
+const P = "allergy";
+const SCREEN = "emergency-now";
+
+export const allergyCases: Vignette[] = [
+  {
+    id: "allergy-hives-faint-now",
+    packId: P,
+    description: "Hives and dizziness 20 minutes after eating shrimp",
+    answers: { "allergy-now": ["hives-plus"] },
+    expect: { emergency: true },
+  },
+  {
+    id: "allergy-wheeze-after-sting",
+    packId: P,
+    description: "New wheeze and hoarse voice after a bee sting",
+    answers: { "allergy-now": ["wheeze-after"] },
+    expect: { emergency: true },
+  },
+  {
+    id: "allergy-throat-swelling-screen",
+    packId: P,
+    description: "Tongue swelling right now, caught by the universal screen",
+    answers: { [SCREEN]: ["allergic-reaction"] },
+    expect: { emergency: true },
+  },
+  {
+    id: "allergy-skin-peeling",
+    packId: P,
+    description: "Blistering rash and mouth sores a week after a new medicine",
+    answers: { "allergy-now": ["skin-peel"] },
+    expect: { emergency: true },
+  },
+  {
+    id: "allergy-asthma-reliever-failing",
+    packId: P,
+    description: "Allergic asthma, quick-relief inhaler not helping today",
+    answers: { "allergy-reason": ["asthma"], "asthma-detail": ["not-helping"] },
+    expect: { emergency: true },
+  },
+  {
+    id: "allergy-recent-anaphylaxis-resolved",
+    packId: P,
+    description: "Peanut reaction yesterday with lip swelling and vomiting, now settled",
+    answers: {
+      "allergy-reason": ["food"],
+      "reaction-when": ["last-3-days"],
+      "reaction-signs": ["swelling-face", "vomit"],
+      "allergy-plan": ["no"],
+    },
+    expect: { emergency: false, minUrgency: "same-day", specialty: "urgent-care" },
+  },
+  {
+    id: "allergy-past-reaction-recent",
+    packId: P,
+    description: "Says a severe reaction 2 days ago has gone away, unsure of signs",
+    answers: { "allergy-reason": ["past-reaction"], "reaction-when": ["last-3-days"] },
+    expect: { emergency: false, minUrgency: "same-day" },
+  },
+  {
+    id: "allergy-drug-still-taking",
+    packId: P,
+    description: "Hives all over from a new prescription, still taking it",
+    answers: {
+      "allergy-reason": ["medicine"],
+      "reaction-when": ["last-month"],
+      "reaction-signs": ["hives-all-over"],
+      "medicine-still": ["yes"],
+    },
+    expect: { emergency: false, minUrgency: "same-day" },
+  },
+  {
+    id: "allergy-asthma-worse-today",
+    packId: P,
+    description: "Asthma worse than usual in pollen season, inhaler helps some",
+    answers: { "allergy-reason": ["asthma"], "asthma-detail": ["worse-today"] },
+    expect: { emergency: false, minUrgency: "same-day" },
+  },
+  {
+    id: "allergy-old-sting-systemic",
+    packId: P,
+    description: "Fainted after a wasp sting last summer, no action plan",
+    answers: {
+      "allergy-reason": ["sting"],
+      "reaction-when": ["longer"],
+      "reaction-signs": ["faint", "hives-all-over"],
+      "allergy-plan": ["no"],
+    },
+    expect: { emergency: false, minUrgency: "within-days", specialty: "allergy" },
+  },
+  {
+    id: "allergy-recurrent-angioedema",
+    packId: P,
+    description: "Hives with episodes of lip swelling, none right now",
+    answers: { "allergy-reason": ["hives"], "hives-features": ["swelling-episodes"] },
+    expect: { emergency: false, minUrgency: "within-days", specialty: "allergy" },
+  },
+  {
+    id: "allergy-chronic-hives",
+    packId: P,
+    description: "Hives coming and going for 3 months, no swelling",
+    answers: { "allergy-reason": ["hives"], "hives-features": ["over-6-weeks"] },
+    expect: { emergency: false, minUrgency: "routine", specialty: "allergy" },
+  },
+  {
+    id: "allergy-hay-fever-impact",
+    packId: P,
+    description: "Seasonal sneezing that disrupts sleep despite store remedies",
+    answers: {
+      "allergy-reason": ["nose-eyes"],
+      "nose-detail": ["seasonal", "life-impact", "store-not-helping"],
+    },
+    expect: { emergency: false, minUrgency: "routine", specialty: "allergy" },
+  },
+  {
+    id: "allergy-mild-hay-fever",
+    packId: P,
+    description: "Mild itchy eyes in spring only",
+    answers: { "allergy-reason": ["nose-eyes"], "nose-detail": ["seasonal"] },
+    expect: { emergency: false, minUrgency: "routine", specialty: "primary-care" },
+  },
+  {
+    id: "allergy-one-sided-nose",
+    packId: P,
+    description: "Blocked on one side with nosebleeds",
+    answers: { "allergy-reason": ["nose-eyes"], "nose-detail": ["one-side"] },
+    expect: { emergency: false, minUrgency: "routine", specialty: "ent" },
+  },
+  {
+    id: "allergy-eczema-routine",
+    packId: P,
+    description: "Dry itchy rash on elbows that keeps them awake",
+    answers: { "allergy-reason": ["eczema"], "skin-detail": ["sleep-loss"] },
+    expect: { emergency: false, minUrgency: "routine", specialty: "dermatology" },
+  },
+  {
+    id: "allergy-eczema-infected",
+    packId: P,
+    description: "Eczema now oozing with yellow crusts",
+    answers: { "allergy-reason": ["eczema"], "skin-detail": ["infected"] },
+    expect: { emergency: false, minUrgency: "same-day" },
+  },
+  {
+    id: "allergy-testing-request",
+    packId: P,
+    description: "Wants allergy testing before getting a cat",
+    answers: { "allergy-reason": ["testing"] },
+    expect: { emergency: false, minUrgency: "routine", specialty: "allergy" },
+  },
+];

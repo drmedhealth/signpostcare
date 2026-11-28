@@ -1,0 +1,541 @@
+@import "tailwindcss";
+
+/* Dark mode follows the class next-themes puts on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * CareCompass design tokens ("Paper & Ink", shared with InstantKnowledgeBot):
+ * warm paper light theme by default, ink dark theme, one bright accent used as
+ * a FILL with --accent-fg on top (never as text on the page: use --accent-2),
+ * plus blue and pink companions: --blue/--pink are FILLS with ink (--fg on light,
+ * --accent-fg on dark) text; for coloured text use --blue-text/--pink-text,
+ * hard offset shadows, and calm severity colours. Text pairs meet WCAG AA.
+ * Keep in sync with src/bot/lib/tokens.ts and src/three/palette.ts.
+ */
+:root {
+  color-scheme: light;
+  --bg: #faf7ef;
+  --surface: #ffffff;
+  --surface-solid: #ffffff;
+  --surface-2: #f1ecdf;
+  --line: #e3dccb;
+  --line-strong: #c9c0aa;
+  --fg: #0a0a0a;
+  --muted: #57534b;
+  --accent: #ffd60a;
+  --accent-hover: #f5b700;
+  --accent-fg: #0a0a0a;
+  --accent-soft: rgb(255 214 10 / 0.2);
+  --accent-2: #7a5f00;
+  --blue: #5cb8ff;
+  --blue-text: #0b5fa8;
+  --blue-soft: rgb(92 184 255 / 0.18);
+  --pink: #ff85bd;
+  --pink-text: #b0206a;
+  --pink-soft: rgb(255 133 189 / 0.18);
+  --emergency: #b3160c;
+  --emergency-soft: rgb(179 22 12 / 0.09);
+  --sameday: #8f4506;
+  --sameday-soft: rgb(143 69 6 / 0.1);
+  --days: #1d5fb8;
+  --days-soft: rgb(29 95 184 / 0.1);
+  --routine: #137236;
+  --routine-soft: rgb(19 114 54 / 0.1);
+  --ring: #0a0a0a;
+  --overlay: rgb(10 10 10 / 0.5);
+  --shadow: 4px 4px 0 #0a0a0a;
+  --glow: 6px 6px 0 #ffd60a;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface-solid: #141414;
+  --surface-2: #1e1e1e;
+  --line: #2a2a2a;
+  --line-strong: #3a3a3a;
+  --fg: #f6f2e7;
+  --muted: #aaa69a;
+  --accent: #ffd60a;
+  --accent-hover: #ffe04d;
+  --accent-fg: #0a0a0a;
+  --accent-soft: rgb(255 214 10 / 0.14);
+  --accent-2: #ffd60a;
+  --blue: #5cb8ff;
+  --blue-text: #8ccdff;
+  --blue-soft: rgb(92 184 255 / 0.14);
+  --pink: #ff85bd;
+  --pink-text: #ffa3cf;
+  --pink-soft: rgb(255 133 189 / 0.14);
+  --emergency: #ff6b5e;
+  --emergency-soft: rgb(255 107 94 / 0.14);
+  --sameday: #fbbf24;
+  --sameday-soft: rgb(251 191 36 / 0.13);
+  --days: #7cb4ff;
+  --days-soft: rgb(124 180 255 / 0.13);
+  --routine: #4ade80;
+  --routine-soft: rgb(74 222 128 / 0.12);
+  --ring: #ffd60a;
+  --overlay: rgb(0 0 0 / 0.7);
+  --shadow: 4px 4px 0 #f6f2e7;
+  --glow: 6px 6px 0 #ffd60a;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-solid: var(--surface-solid);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-2: var(--accent-2);
+  --color-blue: var(--blue);
+  --color-blue-text: var(--blue-text);
+  --color-blue-soft: var(--blue-soft);
+  --color-pink: var(--pink);
+  --color-pink-text: var(--pink-text);
+  --color-pink-soft: var(--pink-soft);
+  --color-emergency: var(--emergency);
+  --color-emergency-soft: var(--emergency-soft);
+  --color-sameday: var(--sameday);
+  --color-sameday-soft: var(--sameday-soft);
+  --color-days: var(--days);
+  --color-days-soft: var(--days-soft);
+  --color-routine: var(--routine);
+  --color-routine-soft: var(--routine-soft);
+  --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
+  --shadow-card: var(--shadow);
+  --shadow-glow: var(--glow);
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+html {
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Portal components (appended by the portal; tokens above are unchanged).    */
+/* Flat "Paper & Ink" look shared with InstantKnowledgeBot: 2px borders, hard */
+/* offset shadows, mono kickers. Yellow is the brand/CTA fill; blue and pink  */
+/* are its companions, rotated per element through --cc-pop (see .cc-pop-*).  */
+/* ------------------------------------------------------------------------- */
+
+/* In layers, so Tailwind utilities on an element can still override these. */
+@layer base {
+  html {
+    scroll-padding-top: 5.5rem;
+  }
+
+  /*
+   * Faint drafting-paper grid behind every page, with two very soft pink/blue
+   * washes near the top (decorative, low contrast, scroll with the page).
+   */
+  body {
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(40rem 28rem at 100% 0, var(--pink-soft), transparent 70%),
+      radial-gradient(34rem 28rem at 0 36rem, var(--blue-soft), transparent 70%),
+      linear-gradient(color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px);
+    background-size:
+      100% 70rem,
+      100% 70rem,
+      56px 56px,
+      56px 56px;
+    background-repeat: no-repeat, no-repeat, repeat, repeat;
+    background-position:
+      0 0,
+      0 0,
+      -1px -1px,
+      -1px -1px;
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+}
+
+@layer components {
+  /*
+   * Colour rotation. An element (or any ancestor) picks its colour with
+   * .cc-pop-yellow / -blue / -pink; tiles, marks, lift shadows, frames and
+   * kickers below read --cc-pop (a FILL, ink on top), --cc-pop-text
+   * (contrast-safe text on the page background) and --cc-pop-soft (tint).
+   * Unset means the yellow brand accent.
+   */
+  .cc-pop-yellow {
+    --cc-pop: var(--accent);
+    --cc-pop-text: var(--accent-2);
+    --cc-pop-soft: var(--accent-soft);
+  }
+  .cc-pop-blue {
+    --cc-pop: var(--blue);
+    --cc-pop-text: var(--blue-text);
+    --cc-pop-soft: var(--blue-soft);
+  }
+  .cc-pop-pink {
+    --cc-pop: var(--pink);
+    --cc-pop-text: var(--pink-text);
+    --cc-pop-soft: var(--pink-soft);
+  }
+  /* Helpers that follow the current --cc-pop. */
+  .cc-pop-fg {
+    color: var(--cc-pop-text, var(--accent-2));
+  }
+  .cc-pop-fill {
+    background: var(--cc-pop, var(--accent));
+    color: #0a0a0a;
+  }
+  /* Soft tint with a solid pop-colour edge, e.g. specialty icon tiles. */
+  .cc-pop-tint {
+    background: var(--cc-pop-soft, var(--accent-soft));
+    border: 2px solid var(--cc-pop, var(--accent));
+  }
+
+  /* "// how it works" label above section titles. */
+  .cc-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--cc-pop-text, var(--accent-2));
+  }
+
+  /* Big, tight display headings. */
+  .cc-h1 {
+    font-size: clamp(2.5rem, 7vw, 5.25rem);
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+  .cc-h2 {
+    font-size: clamp(2rem, 4.6vw, 3.75rem);
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  /* Marker block on a word or two of a headline (yellow unless .cc-pop-*; a fill only). */
+  .cc-mark {
+    background: var(--cc-pop, var(--accent));
+    color: #0a0a0a;
+    padding: 0 0.12em;
+    border-radius: 0.08em;
+    box-shadow: 0.06em 0.06em 0 var(--fg);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* Highlighter underline; translucent so text keeps AA contrast in both themes. */
+  .cc-hl {
+    background: linear-gradient(
+      transparent 60%,
+      color-mix(in srgb, var(--cc-pop, var(--accent)) 55%, transparent) 60%
+    );
+  }
+
+  /* Standard card and its interactive (lift + yellow offset shadow) variant. */
+  .cc-card {
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: 1.25rem;
+  }
+  .cc-lift {
+    transition:
+      transform 0.18s ease,
+      box-shadow 0.18s ease,
+      border-color 0.18s ease;
+  }
+  .cc-lift:hover,
+  .cc-lift:focus-within {
+    border-color: var(--fg);
+    transform: translate(-3px, -3px);
+    box-shadow: 6px 6px 0 var(--cc-pop, var(--accent));
+  }
+
+  /* Ink-bordered frame with a big offset shadow (bot showcase, code window). */
+  .cc-frame {
+    background: var(--surface);
+    border: 2px solid var(--fg);
+    border-radius: 1.375rem;
+    box-shadow: 10px 10px 0 var(--cc-pop, var(--accent));
+  }
+  @media (max-width: 640px) {
+    .cc-frame {
+      box-shadow: 6px 6px 0 var(--cc-pop, var(--accent));
+    }
+  }
+
+  /* Square icon tile: colour fill (yellow unless .cc-pop-*), ink icon, hard shadow. */
+  .cc-tile {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: var(--cc-pop, var(--accent));
+    color: #0a0a0a;
+    border: 2px solid var(--fg);
+    border-radius: 0.75rem;
+    box-shadow: 3px 3px 0 var(--fg);
+  }
+
+  /* Rotated round sticker (decorative). */
+  .cc-sticker {
+    display: grid;
+    place-items: center;
+    text-align: center;
+    border-radius: 9999px;
+    background: var(--surface);
+    color: var(--fg);
+    border: 2px solid var(--fg);
+    box-shadow: 5px 5px 0 var(--cc-pop, var(--accent));
+    transform: rotate(-12deg);
+  }
+
+  /*
+   * Scrolling strips of specialty names (decorative, aria-hidden): a yellow
+   * strip on top crossing a blue one behind it that runs the other way.
+   */
+  .cc-marquee-wrap {
+    display: grid;
+    align-items: center;
+  }
+  .cc-marquee-wrap > * {
+    grid-area: 1 / 1;
+  }
+  .cc-marquee {
+    position: relative;
+    background: var(--accent);
+    color: #0a0a0a;
+    border-block: 2px solid #0a0a0a;
+    transform: rotate(-1.2deg);
+    margin-inline: -2rem;
+    overflow: hidden;
+  }
+  .cc-marquee--back {
+    background: var(--blue);
+    transform: rotate(2.2deg);
+  }
+  .cc-marquee--back .cc-marquee-track {
+    animation-direction: reverse;
+    animation-duration: 60s;
+  }
+  /* Round separators between names: pink on the yellow strip, yellow on the blue. */
+  .cc-marquee-dot {
+    align-self: center;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 9999px;
+    border: 2px solid #0a0a0a;
+    background: var(--pink);
+  }
+  .cc-marquee--back .cc-marquee-dot {
+    background: var(--accent);
+  }
+  .cc-marquee-track {
+    display: flex;
+    gap: 1.75rem;
+    width: max-content;
+    padding: 0.9rem 0;
+    font-weight: 700;
+    font-size: 1.25rem;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    animation: cc-marquee 40s linear infinite;
+  }
+  @keyframes cc-marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cc-marquee-track {
+      animation: none;
+    }
+  }
+
+  /* Gentle bob for the hero sticker. */
+  @keyframes cc-float {
+    50% {
+      transform: rotate(-12deg) translateY(-6px);
+    }
+  }
+  .cc-float {
+    animation: cc-float 6s ease-in-out infinite;
+  }
+
+  /* Native <dialog> backdrop for the command palette. */
+  .cc-palette::backdrop {
+    background: var(--overlay);
+  }
+
+  /* FAQ disclosure: big "+" that turns into "x". */
+  .cc-faq summary {
+    list-style: none;
+  }
+  .cc-faq summary::-webkit-details-marker {
+    display: none;
+  }
+  /* The "+" sits in a round badge: soft blue at rest, blue on hover, pink when open. */
+  .cc-faq summary::after {
+    content: "+";
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    border: 2px solid var(--fg);
+    background: var(--blue-soft);
+    color: var(--fg);
+    font-size: 1.5rem;
+    line-height: 1;
+    font-weight: 500;
+    transition:
+      transform 0.2s ease,
+      background-color 0.2s ease;
+  }
+  .cc-faq summary:hover::after {
+    background: var(--blue);
+    color: #0a0a0a;
+  }
+  .cc-faq[open] summary::after {
+    transform: rotate(45deg);
+    background: var(--pink);
+    color: #0a0a0a;
+  }
+
+  /* Links inside running text: ink with a thick yellow underline. */
+  .cc-link {
+    color: var(--fg);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--cc-pop, var(--accent));
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .cc-link:hover {
+    text-decoration-color: var(--fg);
+  }
+
+  /* Long-form content (safety, developers, privacy, terms). */
+  .cc-prose {
+    color: var(--muted);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    max-width: 72ch;
+  }
+  .cc-prose > * + * {
+    margin-top: 1.1em;
+  }
+  .cc-prose h2 {
+    color: var(--fg);
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    margin-top: 2.2em;
+    scroll-margin-top: 6rem;
+  }
+  .cc-prose h3 {
+    color: var(--fg);
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-top: 1.8em;
+  }
+  .cc-prose strong {
+    color: var(--fg);
+    font-weight: 600;
+  }
+  .cc-prose a {
+    color: var(--fg);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .cc-prose a:hover {
+    text-decoration-color: var(--fg);
+  }
+  .cc-prose ul,
+  .cc-prose ol {
+    padding-left: 1.4rem;
+  }
+  .cc-prose ul {
+    list-style: disc;
+  }
+  .cc-prose ol {
+    list-style: decimal;
+  }
+  .cc-prose li + li {
+    margin-top: 0.45em;
+  }
+  .cc-prose li::marker {
+    color: var(--fg);
+  }
+  .cc-prose code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    color: var(--fg);
+    background: var(--surface-2);
+    border-radius: 0.375rem;
+    padding: 0.1em 0.35em;
+  }
+  .cc-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    display: block;
+    overflow-x: auto;
+    border: 2px solid var(--line);
+    border-radius: 1rem;
+    background: var(--surface);
+  }
+  .cc-prose th,
+  .cc-prose td {
+    border-bottom: 1px solid var(--line);
+    padding: 0.7rem 0.9rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  .cc-prose tr:last-child th,
+  .cc-prose tr:last-child td {
+    border-bottom: 0;
+  }
+  .cc-prose th {
+    color: var(--fg);
+    font-weight: 600;
+  }
+}

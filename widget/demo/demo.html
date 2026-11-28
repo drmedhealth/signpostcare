@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sample Clinic (fictional demo)</title>
+    <!--
+      Fictional clinic page for manually testing the CareCompass widget.
+      Its own CSS is deliberately hostile (62.5% root font, global resets,
+      odd fonts) to prove the widget's Shadow DOM isolation.
+    -->
+    <style>
+      html {
+        font-size: 62.5%;
+      }
+      * {
+        box-sizing: content-box;
+        letter-spacing: 0.02em;
+      }
+      body {
+        margin: 0;
+        font:
+          1.7rem/1.6 Georgia,
+          "Times New Roman",
+          serif;
+        color: #233;
+        background: #fbf8f3;
+      }
+      button {
+        background: hotpink;
+        border: 3px dashed purple;
+      }
+      header {
+        background: #1f4f46;
+        color: #fff;
+        padding: 2.4rem 3.2rem;
+      }
+      main {
+        max-width: 96rem;
+        margin: 0 auto;
+        padding: 3.2rem;
+      }
+      .note {
+        background: #fff3cd;
+        border: 1px solid #e8d38a;
+        padding: 1.2rem 1.6rem;
+        border-radius: 0.6rem;
+      }
+      .inline-bot {
+        height: 68rem;
+        margin-top: 2.4rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Sample Clinic</h1>
+      <p>A fictional clinic used to demo the CareCompass widget. Not a real practice.</p>
+    </header>
+    <main>
+      <p class="note">
+        Demo only. The floating guide (bottom-right) is embedded with one classic script tag. The
+        inline guide below uses the <code>&lt;care-compass&gt;</code> element.
+      </p>
+      <h2>Not sure where to go?</h2>
+      <p>Use our care guide. It is anonymous and saves nothing.</p>
+      <button type="button">A host-page button (styles must not leak into the widget)</button>
+
+      <div class="inline-bot">
+        <care-compass
+          layout="inline"
+          packs="dermatology,orthopedics"
+          clinic-name="Sample Clinic"
+        ></care-compass>
+      </div>
+    </main>
+
+    <!-- The one-line embed (floating). -->
+    <script
+      src="./carecompass.js"
+      data-packs="all"
+      data-clinic-name="Sample Clinic"
+      data-booking-url="https://example.com/book?specialty={specialty}&urgency={urgency}&pack={pack}"
+      data-clinic-phone="+1 555 010 0000"
+      data-theme="auto"
+      async
+    ></script>
+  </body>
+</html>

@@ -1,0 +1,47 @@
+# CareCompass relay: Cloudflare Worker configuration.
+#
+# Deploy:
+#   npm install
+#   npx wrangler secret put API_KEY      # your provider key; never put it in this file
+#   npx wrangler deploy
+#
+# Edit [vars] below (at least ALLOWED_ORIGINS) before deploying.
+
+name = "carecompass-relay"
+main = "src/worker.ts"
+compatibility_date = "2026-11-01"
+
+# The shared protocol lives at ../src/core/ai/protocol.ts and imports zod.
+# Resolve it from this folder so the relay builds without the portal's node_modules.
+[alias]
+"zod" = "./node_modules/zod"
+
+# No request logs, traces or Workers Logs for this Worker. Do not add Logpush
+# or Tail Workers if you want the "keeps no logs" property to hold.
+[observability]
+enabled = false
+
+[observability.logs]
+enabled = false
+invocation_logs = false
+
+[vars]
+# Comma-separated exact origins of the pages that embed the bot. Required.
+ALLOWED_ORIGINS = "https://www.example-clinic.org,https://example-clinic.org"
+# "anthropic" (default) or "openai-compatible"
+PROVIDER = "anthropic"
+# Default for anthropic is claude-haiku-5-5. Required for openai-compatible.
+MODEL = "claude-haiku-5-5"
+# For openai-compatible only, e.g. https://api.openai.com/v1
+# OPENAI_BASE_URL = ""
+# Per-client requests per minute (default 20).
+MAX_REQUESTS_PER_MINUTE = "20"
+# Kill switch: set to "true" and redeploy (or change it in the dashboard) to turn AI off.
+DISABLED = "false"
+
+# Optional: Cloudflare Rate Limiting binding, shared across all isolates.
+# Keys are SHA-256(daily salt + IP), never the IP itself.
+# [[ratelimits]]
+# name = "RATE_LIMITER"
+# namespace_id = "1001"
+# simple = { limit = 20, period = 60 }
