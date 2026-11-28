@@ -34,10 +34,61 @@ a bot to their website with **one line of code**.
   the browser never talks to an AI provider.
 - **One-tag embed.** A `<signpost-care>` custom element in Shadow DOM, configured in the Studio:
   packs, clinic name, brand colour, theme, layout, language, booking link, phone and relay.
-- **TriageBench.** Clinical vignettes run in CI and fail the build on any under-triage.
-- **Polish.** A 3D companion and hero (with a 2D fallback and quality settings), light and dark
-  themes, a Ctrl/Cmd+K command palette, WCAG 2.2 AA, keyboard and screen-reader support,
-  reduced-motion support and mobile layouts.
+- **TriageBench.** 365 synthetic patient vignettes run in CI and fail the build on any
+  under-triage.
+- **Friendly chat design.** Questions arrive as chat bubbles with large tap-to-answer cards, in a
+  cheerful yellow, blue and pink look with light and dark themes. An optional 3D companion falls
+  back to 2D. Also: a Ctrl/Cmd+K command palette, WCAG 2.2 AA, keyboard and screen-reader
+  support, reduced-motion support and mobile layouts.
+
+## How it works
+
+**For patients**
+
+1. Open the bot on the clinic's website.
+2. Answer the safety check first: "Right now, are you having chest pain, trouble breathing…?"
+   A yes stops the bot and shows the right emergency action.
+3. Tap answers to a few simple questions. There is nowhere to type.
+4. Get a clear result: which kind of care, how soon (emergency now, today, within a few days or
+   routine), why, and what to bring.
+5. Optionally show the clinician summary at the visit, or print it.
+
+**For clinics**
+
+1. **Pick bots** in the [Studio](https://signpostcare.com/studio): all 20, or only the
+   specialties you see.
+2. **Style it:** clinic name, brand colour, booking link and phone number.
+3. **Paste one line** on any site (WordPress, Wix, Squarespace, Webflow or plain HTML).
+4. **Optional:** deploy the relay with your own AI key (see
+   [Bring your own key](#bring-your-own-key-relay)).
+
+No account, no fee and no AI key are needed.
+
+## 20 specialty bots
+
+A front-door **"Where should I go?"** bot routes people to the right specialty bot:
+
+> Primary care · Cardiology · Dermatology · Orthopedics · Gastroenterology · Neurology ·
+> Ear, nose & throat · Eye care · Dental · Urology · Women's health · Mental health · Pediatrics ·
+> Lungs & breathing · Diabetes & hormones · Allergy · Sleep · Weight management · Urgent care ·
+> ER or urgent care?
+
+Every bot is **v1.0.0, "Ready to use"**: built from the published guidelines cited in each pack
+and tested against TriageBench. High-risk areas get extra safeguards: for example, fever in a
+baby under 3 months goes to the ER, pregnancy warning signs go to labor and delivery or the ER,
+and thoughts of self-harm go straight to 988. See [Packs](#packs) for the full catalogue and
+review status.
+
+## What AI adds (optional)
+
+| Without a key (default)                      | With the clinic's relay and key                |
+| -------------------------------------------- | ---------------------------------------------- |
+| All questions, red flags and routing         | Same: AI never decides routing or emergencies  |
+| Result: where to go, how soon, what to bring | Friendlier wording and "questions to ask"      |
+| English                                      | Translation into es, hi, fr, de, pt, ar and zh |
+| Structured clinician summary                 | Plus a short written note for the clinician    |
+
+If the relay is missing or fails, the bot carries on without AI.
 
 ## Quick embed
 
