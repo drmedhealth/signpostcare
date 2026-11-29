@@ -73,7 +73,7 @@ export default function AvatarLab() {
     <div>
       <main className="bg-bg text-fg min-h-dvh px-4 py-8 sm:px-8">
         <header className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
-          <h1 className="text-2xl font-semibold">Compass avatar lab</h1>
+          <h1 className="text-2xl font-semibold">Companion avatar lab</h1>
           <p className="text-muted text-sm">auto quality on this device: {auto}</p>
         </header>
 
