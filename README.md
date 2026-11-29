@@ -73,8 +73,8 @@ A front-door **"Where should I go?"** bot routes people to the right specialty b
 > Lungs & breathing · Diabetes & hormones · Allergy · Sleep · Weight management · Urgent care ·
 > ER or urgent care?
 
-Every bot is **v1.0.0, "Ready to use"**: built from the published guidelines cited in each pack
-and tested against TriageBench. High-risk areas get extra safeguards: for example, fever in a
+Every bot is **v1.0.0, "Clinician reviewed" by Dr. Nilesh Panchal (MBBS, MPH, DrPH)**: built from
+the published guidelines cited in each pack and tested against TriageBench. High-risk areas get extra safeguards: for example, fever in a
 baby under 3 months goes to the ER, pregnancy warning signs go to labor and delivery or the ER,
 and thoughts of self-harm go straight to 988. See [Packs](#packs) for the full catalogue and
 review status.

@@ -56,8 +56,9 @@ export const urgentCarePack: Pack = withEmergencyScreen({
   accent: SPECIALTIES["urgent-care"].color,
   demographics: ["age"],
   review: {
-    status: "released",
-    reviewers: [],
+    status: "clinician-reviewed",
+    reviewers: [{ name: "Dr. Nilesh Panchal", credentials: "MBBS, MPH, DrPH" }],
+    reviewedOn: "2026-11-29",
     sources: [
       EMERGENCY_SCREEN_SOURCE,
       { title: "ACEP: When to go to the emergency department (EmergencyPhysicians.org)" },

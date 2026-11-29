@@ -412,10 +412,10 @@ const FAQ: Array<{ q: string; a: ReactNode }> = [
     q: "Is it ready to use?",
     a: (
       <>
-        Every bundled bot is marked “{REVIEW_LABEL.released}”: complete, built from the published
-        guidelines listed on its page, and tested against TriageBench. Your clinic still reviews the
-        questions before going live. A bot is marked “{REVIEW_LABEL["clinician-reviewed"]}” only
-        when a named clinician signs off on that exact version.
+        Every bundled bot is marked “{REVIEW_LABEL["clinician-reviewed"]}” by Dr. Nilesh Panchal
+        (MBBS, MPH, DrPH): complete, built from the published guidelines listed on its page, and
+        tested against TriageBench. Your clinic still reviews the questions before going live, and
+        any change to a bot bumps its version and needs a new sign-off.
       </>
     ),
   },

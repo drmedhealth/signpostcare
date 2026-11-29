@@ -224,8 +224,9 @@ export const womensHealthPack: Pack = withEmergencyScreen({
   accent: SPECIALTIES.obgyn.color,
   demographics: ["age"],
   review: {
-    status: "released",
-    reviewers: [],
+    status: "clinician-reviewed",
+    reviewers: [{ name: "Dr. Nilesh Panchal", credentials: "MBBS, MPH, DrPH" }],
+    reviewedOn: "2026-11-29",
     sources: [
       EMERGENCY_SCREEN_SOURCE,
       { title: "ACOG patient guidance: Bleeding during pregnancy; Ectopic pregnancy" },

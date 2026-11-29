@@ -20,8 +20,9 @@ export const cardiologyPack: Pack = withEmergencyScreen({
   accent: SPECIALTIES.cardiology.color,
   demographics: ["age"],
   review: {
-    status: "released",
-    reviewers: [],
+    status: "clinician-reviewed",
+    reviewers: [{ name: "Dr. Nilesh Panchal", credentials: "MBBS, MPH, DrPH" }],
+    reviewedOn: "2026-11-29",
     sources: [
       EMERGENCY_SCREEN_SOURCE,
       {

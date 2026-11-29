@@ -14,8 +14,9 @@ export const entPack: Pack = withEmergencyScreen({
   accent: SPECIALTIES.ent.color,
   demographics: [],
   review: {
-    status: "released",
-    reviewers: [],
+    status: "clinician-reviewed",
+    reviewers: [{ name: "Dr. Nilesh Panchal", credentials: "MBBS, MPH, DrPH" }],
+    reviewedOn: "2026-11-29",
     sources: [
       EMERGENCY_SCREEN_SOURCE,
       { title: "AAO-HNS Clinical Practice Guideline: Sudden Hearing Loss (Update), 2019" },

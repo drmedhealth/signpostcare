@@ -22,8 +22,9 @@ export const dentalPack: Pack = withEmergencyScreen({
   accent: SPECIALTIES.dental.color,
   demographics: [],
   review: {
-    status: "released",
-    reviewers: [],
+    status: "clinician-reviewed",
+    reviewers: [{ name: "Dr. Nilesh Panchal", credentials: "MBBS, MPH, DrPH" }],
+    reviewedOn: "2026-11-29",
     sources: [
       EMERGENCY_SCREEN_SOURCE,
       { title: "American Dental Association (ADA): Dental emergencies and urgent dental care" },

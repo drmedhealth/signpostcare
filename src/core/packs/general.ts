@@ -27,8 +27,9 @@ export const generalPack: Pack = withEmergencyScreen({
   accent: SPECIALTIES["primary-care"].color,
   demographics: ["age"],
   review: {
-    status: "released",
-    reviewers: [],
+    status: "clinician-reviewed",
+    reviewers: [{ name: "Dr. Nilesh Panchal", credentials: "MBBS, MPH, DrPH" }],
+    reviewedOn: "2026-11-29",
     sources: [
       EMERGENCY_SCREEN_SOURCE,
       { title: "AHRQ: Emergency Severity Index (ESI) Implementation Handbook, Version 4" },

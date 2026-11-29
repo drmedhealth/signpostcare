@@ -42,8 +42,11 @@ describe("bundled packs", () => {
 
   it.each(PACKS.map((p) => [p.id, p] as const))("%s follows content rules", (_id, pack) => {
     expect(pack.version).toMatch(/^1\.\d+\.\d+$/);
-    expect(pack.review.status).toBe("released");
-    expect(pack.review.reviewers).toEqual([]);
+    expect(pack.review.status).toBe("clinician-reviewed");
+    expect(pack.review.reviewers).toEqual([
+      { name: "Dr. Nilesh Panchal", credentials: "MBBS, MPH, DrPH" },
+    ]);
+    expect(pack.review.reviewedOn).toBe("2026-11-29");
     expect(pack.review.sources.length).toBeGreaterThanOrEqual(2);
     expect(pack.accent).toBe(SPECIALTIES[pack.specialty].color);
     for (const o of pack.outcomes) {
