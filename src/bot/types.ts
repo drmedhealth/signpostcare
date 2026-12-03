@@ -35,6 +35,22 @@ export interface BotConfig {
   bookingUrl?: string;
   /** Clinic phone for "Call us" (tel: link). */
   clinicPhone?: string;
+  /** Telehealth / video-visit page. Same placeholders as bookingUrl. */
+  telehealthUrl?: string;
+  /**
+   * The clinic's own contact or call-back form page (the bot itself never
+   * collects contact details). Same placeholders as bookingUrl.
+   */
+  contactUrl?: string;
+  /** Urgent care finder for same-day results. Default: an OpenStreetMap search. */
+  urgentCareUrl?: string;
+  /**
+   * Quick-start chips on the start screen, as pack ids in display order
+   * (only offered packs show). Unset = a default set; [] = no chips.
+   */
+  quickStarts?: string[];
+  /** Clinic Q&A chips (hours, parking…), plain text, max 8. See bot/lib/clinicInfo. */
+  faqs?: { q: string; a: string }[];
 }
 
 export const DEFAULT_BOT_CONFIG = {

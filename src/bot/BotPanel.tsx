@@ -6,18 +6,21 @@
  */
 import { AnimatePresence, m } from "framer-motion";
 import { ClipboardList, Lock, Phone, RotateCcw, X } from "lucide-react";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Locale } from "@/core/ai/protocol";
 import type { Demographics, Pack } from "@/core/schema";
 import type { AvatarMood, QualityLevel } from "@/three/avatar/types";
 import { BotAvatar } from "./components/BotAvatar";
+import { FaqThread } from "./components/ClinicChips";
 import { BotBubble, MessageIn, ThreadNote, UserBubble } from "./components/chat";
 import { HEADER_BTN } from "./components/header";
 import { Menu } from "./components/Menu";
 import { Button } from "./components/ui";
+import { quickStartLabel, resolveQuickStarts, sanitizeFaqs } from "./lib/clinicInfo";
 import { KeyScopeProvider, useKeyHandler, useKeyScope } from "./lib/keys";
 import { THINK_MS } from "./lib/motion";
 import { OverlayContext, PanelOverlay } from "./lib/overlay";
+import type { HandoffLinks } from "./lib/handoff";
 import type { ResolvedPacks } from "./lib/packs";
 import { usePrefs, type ThemePref } from "./lib/prefs";
 import { PackFlow, type FlowStatus } from "./PackFlow";
@@ -32,6 +35,8 @@ export interface BotPanelProps {
   clinicName?: string;
   clinicPhone?: string;
   bookingUrl?: string;
+  /** Optional telehealth / contact / urgent-care pages for the outcome. */
+  handoff?: HandoffLinks;
   relayUrl?: string;
   locale: Locale;
   brandColor?: string;
@@ -42,6 +47,10 @@ export interface BotPanelProps {
   /** Floating layout: shows a close button; Esc requests close. */
   onClose?: () => void;
   titleId: string;
+  /** Quick-start pack ids (BotConfig.quickStarts). */
+  quickStarts?: readonly string[];
+  /** Clinic Q&A (BotConfig.faqs); sanitized again here, whatever the source. */
+  faqs?: readonly { q: string; a: string }[];
 }
 
 function useAvatarMood(screen: Screen, status: FlowStatus | null): AvatarMood {
@@ -69,7 +78,7 @@ function useAvatarMood(screen: Screen, status: FlowStatus | null): AvatarMood {
 }
 
 /** How the current pack was reached, for the line in the thread above it. */
-type Via = "start" | "picker" | "continue";
+type Via = "start" | "picker" | "continue" | "quick";
 
 export function BotPanel({
   resolved,
@@ -77,6 +86,7 @@ export function BotPanel({
   clinicName,
   clinicPhone,
   bookingUrl,
+  handoff,
   relayUrl,
   locale,
   brandColor,
@@ -86,6 +96,8 @@ export function BotPanel({
   theme,
   onClose,
   titleId,
+  quickStarts: quickStartIds,
+  faqs: rawFaqs,
 }: BotPanelProps) {
   const initialPack = resolved.start ?? null;
   const [consented, setConsented] = useState(false);
@@ -105,6 +117,45 @@ export function BotPanel({
   const midFlow = screen === "flow" && !!status?.midFlow;
   const progress = screen === "flow" ? (status?.progress ?? 0) : 0;
   const hasOutcome = screen === "flow" && status?.kind === "outcome";
+  const emergency = screen === "flow" && status?.kind === "emergency";
+
+  // Clinic extras. A startPack (or single-pack embed) opens straight in, so no topic chips.
+  const quickStarts = useMemo(
+    () => (resolved.start ? [] : resolveQuickStarts(quickStartIds?.slice(), resolved)),
+    [quickStartIds, resolved],
+  );
+  const faqs = useMemo(() => sanitizeFaqs(rawFaqs), [rawFaqs]);
+  // Clinic-questions side thread: null = closed, else the open question (or none yet).
+  const [faq, setFaq] = useState<{ active: number | null } | null>(null);
+  const faqReturn = useRef<{ top: number; focus: HTMLElement | null } | null>(null);
+  // Never over the 911/988 hard stop: no FAQ entry points in an emergency.
+  const faqOpen = !!faq && !emergency && faqs.length > 0;
+  const openFaq = (active: number | null) => {
+    if (!faqOpen) {
+      const sc = scrollRef.current;
+      const root = sc?.getRootNode() as Document | ShadowRoot | undefined;
+      const el = root?.activeElement;
+      faqReturn.current = {
+        top: sc?.scrollTop ?? 0,
+        focus: el instanceof HTMLElement ? el : null,
+      };
+    }
+    setFaq({ active });
+  };
+  const closeFaq = () => {
+    setFaq(null);
+    const back = faqReturn.current;
+    faqReturn.current = null;
+    // After the main thread is shown again: restore where the person was.
+    window.setTimeout(() => {
+      scrollRef.current?.scrollTo?.({ top: back?.top ?? 0 });
+      const target =
+        back?.focus?.isConnected && !back.focus.closest("[hidden]")
+          ? back.focus
+          : scrollRef.current?.closest<HTMLElement>("[data-cc-panel]");
+      target?.focus({ preventScroll: true });
+    }, 0);
+  };
 
   const restart = useCallback(() => {
     setConfirm(null);
@@ -113,6 +164,7 @@ export function BotPanel({
     setVia("start");
     setCarry(undefined);
     setStatus(null);
+    setFaq(null);
     setFlowKey((k) => k + 1);
   }, [initialPack]);
 
@@ -168,18 +220,18 @@ export function BotPanel({
         className="bg-bg text-fg relative flex h-full min-h-0 flex-1 flex-col overflow-hidden outline-none"
       >
         <EscapeLayer onEscape={onClose ? requestClose : undefined} />
-        <header className="bg-accent text-accent-fg relative z-10 flex shrink-0 items-center gap-2.5 py-2.5 pr-2 pl-3.5">
+        <header className="bg-accent text-accent-fg relative z-10 flex shrink-0 items-center gap-2 py-2 pr-1.5 pl-3">
           <div
             aria-hidden="true"
-            className="bg-pink grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl border-[1.5px] border-[#0a0a0a]"
+            className="bg-pink grid size-9 shrink-0 place-items-center overflow-hidden rounded-full border-[1.5px] border-[#0a0a0a]"
           >
-            {avatar("launcher", "size-9", consented)}
+            {avatar("launcher", "size-8", consented)}
           </div>
           <div className="min-w-0 flex-1">
-            <p id={titleId} className="truncate text-[1.05rem] leading-tight font-bold">
+            <p id={titleId} className="truncate text-[0.95rem] leading-tight font-bold">
               {title}
             </p>
-            <p className="mt-0.5 flex items-center gap-1 truncate text-xs font-medium opacity-80">
+            <p className="mt-0.5 flex items-center gap-1 truncate text-[0.7rem] font-medium opacity-80">
               <Lock aria-hidden="true" className="size-3 shrink-0" />
               Anonymous · nothing saved
             </p>
@@ -192,7 +244,7 @@ export function BotPanel({
               onClick={requestRestart}
               className={HEADER_BTN}
             >
-              <RotateCcw aria-hidden="true" className="size-5" />
+              <RotateCcw aria-hidden="true" className="size-[1.15rem]" />
             </button>
           )}
           {hasOutcome && (
@@ -203,7 +255,7 @@ export function BotPanel({
               onClick={() => setSummaryOpen(true)}
               className={HEADER_BTN}
             >
-              <ClipboardList aria-hidden="true" className="size-5" />
+              <ClipboardList aria-hidden="true" className="size-[1.15rem]" />
             </button>
           )}
           <Menu
@@ -216,6 +268,9 @@ export function BotPanel({
             theme={theme}
             onTheme={(t) => prefs.set({ theme: t })}
             reduced={reduced}
+            onClinicQuestions={
+              faqs.length > 0 && !emergency && !faqOpen ? () => openFaq(null) : undefined
+            }
           />
           {onClose && (
             <button
@@ -226,7 +281,7 @@ export function BotPanel({
               onClick={requestClose}
               className={HEADER_BTN}
             >
-              <X aria-hidden="true" className="size-5" />
+              <X aria-hidden="true" className="size-[1.15rem]" />
             </button>
           )}
           <div
@@ -235,7 +290,7 @@ export function BotPanel({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(progress * 100)}
-            className="absolute inset-x-0 bottom-0 h-1.5 bg-[#0a0a0a]"
+            className="absolute inset-x-0 bottom-0 h-1 bg-[#0a0a0a]"
           >
             {/* Ink track; the fill runs the brand trio (accent, pink, blue). */}
             <m.div
@@ -252,72 +307,103 @@ export function BotPanel({
         <div
           ref={scrollRef}
           data-cc-scroll=""
-          className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain"
+          // The thread scrolls itself (PackFlow → revealInThread); browser scroll
+          // anchoring would fight that, so it is off here.
+          className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain [overflow-anchor:none]"
         >
           <section
             aria-label="Conversation"
-            className="@container mx-auto flex max-w-2xl flex-col gap-3 px-4 pt-5 pb-6"
+            className="@container mx-auto flex max-w-2xl flex-col gap-2.5 px-3.5 pt-4 pb-5"
             style={prefs.textSize === "large" ? { zoom: 1.15 } : undefined}
           >
-            <OverlayContext.Provider value={overlayEl}>
-              <WelcomeScreen
+            {faqOpen && (
+              <FaqThread
+                faqs={faqs}
+                active={faq.active}
                 clinicName={clinicName}
-                consented={consented}
+                backLabel={screen === "flow" ? "Back to my check" : "Back"}
+                onAsk={(i) => setFaq({ active: i })}
+                onBack={closeFaq}
                 reduced={reduced}
-                onStart={() => setConsented(true)}
-                avatar={avatar("panel", "size-20", true)}
               />
-              {screen === "picker" && (
-                <PackPicker
-                  router={resolved.router}
-                  packs={resolved.packs}
+            )}
+            {/* Hidden, not unmounted, while clinic questions are open: answers stay in memory. */}
+            <div hidden={faqOpen} className="flex flex-col gap-2.5">
+              <OverlayContext.Provider value={overlayEl}>
+                <WelcomeScreen
+                  clinicName={clinicName}
+                  consented={consented}
                   reduced={reduced}
-                  onPick={(p) => {
+                  onStart={() => setConsented(true)}
+                  avatar={avatar("panel", "size-14", true)}
+                  quickStarts={quickStarts}
+                  // Same entry as the picker below: setPack → PackFlow → the engine
+                  // asks the pack's red-flag screen before anything else.
+                  onQuickStart={(p) => {
+                    setConsented(true);
                     setPack(p);
-                    setVia("picker");
+                    setVia("quick");
                     setFlowKey((k) => k + 1);
                   }}
+                  startLabel={via === "quick" && pack ? quickStartLabel(pack) : "Start"}
+                  faqs={faqs}
+                  onFaq={faqs.length > 0 ? openFaq : undefined}
                 />
-              )}
-              {screen === "flow" && pack && (
-                <div key={`flow:${pack.id}:${flowKey}`} className="flex flex-col gap-3">
-                  {via === "picker" && (
-                    <>
-                      <BotBubble>{PICKER_PROMPT}</BotBubble>
-                      <MessageIn reduced={reduced}>
-                        <UserBubble>{pack.title}</UserBubble>
-                      </MessageIn>
-                    </>
-                  )}
-                  {via === "continue" && <ThreadNote>Now: the {pack.title} check</ThreadNote>}
-                  <PackFlow
-                    pack={pack}
-                    carry={carry}
-                    clinicName={clinicName}
-                    clinicPhone={clinicPhone}
-                    bookingUrl={bookingUrl}
-                    relayUrl={relayUrl}
-                    locale={locale}
+                {screen === "picker" && (
+                  <PackPicker
+                    router={resolved.router}
+                    packs={resolved.packs}
                     reduced={reduced}
-                    tint={brandColor ?? pack.accent}
-                    lookupPack={lookupPack}
-                    onSwitchPack={switchPack}
-                    onStartOver={restart}
-                    onStatus={setStatus}
-                    summaryOpen={summaryOpen}
-                    onSummaryOpenChange={setSummaryOpen}
+                    onPick={(p) => {
+                      setPack(p);
+                      setVia("picker");
+                      setFlowKey((k) => k + 1);
+                    }}
+                    faqs={faqs}
+                    onFaq={faqs.length > 0 ? openFaq : undefined}
                   />
-                </div>
-              )}
-            </OverlayContext.Provider>
+                )}
+                {screen === "flow" && pack && (
+                  <div key={`flow:${pack.id}:${flowKey}`} className="flex flex-col gap-2.5">
+                    {via === "picker" && (
+                      <>
+                        <BotBubble>{PICKER_PROMPT}</BotBubble>
+                        <MessageIn reduced={reduced}>
+                          <UserBubble>{pack.title}</UserBubble>
+                        </MessageIn>
+                      </>
+                    )}
+                    {via === "continue" && <ThreadNote>Now: the {pack.title} check</ThreadNote>}
+                    <PackFlow
+                      pack={pack}
+                      carry={carry}
+                      clinicName={clinicName}
+                      clinicPhone={clinicPhone}
+                      bookingUrl={bookingUrl}
+                      handoff={handoff}
+                      relayUrl={relayUrl}
+                      locale={locale}
+                      reduced={reduced}
+                      tint={brandColor ?? pack.accent}
+                      lookupPack={lookupPack}
+                      onSwitchPack={switchPack}
+                      onStartOver={restart}
+                      onStatus={setStatus}
+                      summaryOpen={summaryOpen}
+                      onSummaryOpenChange={setSummaryOpen}
+                    />
+                  </div>
+                )}
+              </OverlayContext.Provider>
+            </div>
           </section>
         </div>
 
-        <footer className="border-line text-muted flex shrink-0 items-center justify-center gap-1 border-t px-4 text-xs">
+        <footer className="border-line text-muted flex shrink-0 items-center justify-center gap-1 border-t px-3 text-[0.7rem]">
           <span>Not a diagnosis ·</span>
           <a
             href="tel:911"
-            className="text-emergency inline-flex min-h-11 items-center gap-1 rounded px-1 font-semibold underline-offset-4 hover:underline"
+            className="text-emergency inline-flex min-h-9 items-center gap-1 rounded px-1 font-semibold underline-offset-4 hover:underline"
           >
             <Phone aria-hidden="true" className="size-3" />
             Emergency? Call 911

@@ -117,7 +117,7 @@ export function QuestionScreen({
   });
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2.5">
       {display === "body-map" && regionOptions.length > 0 && (
         <BodyMap
           options={regionOptions}
@@ -138,8 +138,8 @@ export function QuestionScreen({
           // Container queries: the panel is narrow even on wide screens.
           display === "cards" &&
             (compactCards
-              ? "grid grid-cols-1 gap-2.5 @sm:grid-cols-2"
-              : "grid grid-cols-1 gap-2.5 @2xl:grid-cols-2"),
+              ? "grid grid-cols-1 gap-2 @sm:grid-cols-2"
+              : "grid grid-cols-1 gap-2 @2xl:grid-cols-2"),
           (display === "chips" || display === "body-map") && "flex flex-wrap gap-2",
           display === "scale" && "flex flex-col gap-2",
         )}
@@ -232,7 +232,7 @@ function ChipOption({ option, index, selected, multi, onSelect, reduced, disable
       variants={staggerChild(reduced)}
       whileTap={reduced ? undefined : { scale: 0.96 }}
       className={cx(
-        "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] px-4 py-2 text-left text-[0.95rem] font-medium transition-colors disabled:cursor-default disabled:opacity-50",
+        "inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] px-3.5 py-1.5 text-left text-[0.9rem] font-medium transition-colors disabled:cursor-default disabled:opacity-50",
         selected ? OPTION_ON : OPTION_OFF,
         FOCUS,
       )}
@@ -269,7 +269,7 @@ function CardOption({
       variants={staggerChild(reduced)}
       whileTap={reduced ? undefined : { scale: 0.98 }}
       className={cx(
-        "group relative flex min-h-14 cursor-pointer items-center gap-3 overflow-hidden rounded-2xl border-[1.5px] p-2.5 text-left transition-[border-color,background-color,box-shadow] disabled:cursor-default disabled:opacity-50",
+        "group relative flex min-h-12 cursor-pointer items-center gap-2.5 overflow-hidden rounded-xl border-[1.5px] p-2 text-left text-[0.9rem] transition-[border-color,background-color,box-shadow] disabled:cursor-default disabled:opacity-50",
         selected ? OPTION_ON : OPTION_OFF,
         FOCUS,
       )}
@@ -277,7 +277,7 @@ function CardOption({
       <span
         aria-hidden="true"
         className={cx(
-          "grid size-10 shrink-0 place-items-center rounded-xl",
+          "grid size-8 shrink-0 place-items-center rounded-lg",
           selected ? ON_INK : "text-fg",
         )}
         style={
@@ -285,7 +285,7 @@ function CardOption({
         }
       >
         {hasIcon(option.icon) ? (
-          <Icon name={option.icon} className="size-5" />
+          <Icon name={option.icon} className="size-[1.1rem]" />
         ) : (
           <span className="text-sm font-semibold tabular-nums">{index < 9 ? index + 1 : "•"}</span>
         )}
@@ -293,7 +293,9 @@ function CardOption({
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="font-semibold">{option.label}</span>
         {option.hint && (
-          <span className={cx("text-sm", selected ? "opacity-85" : "text-muted")}>
+          <span
+            className={cx("text-[0.8rem] leading-snug", selected ? "opacity-85" : "text-muted")}
+          >
             {option.hint}
           </span>
         )}
@@ -399,7 +401,7 @@ function ScaleOptions({
             variants={staggerChild(reduced)}
             whileTap={reduced ? undefined : { scale: 0.98 }}
             className={cx(
-              "relative flex min-h-12 cursor-pointer items-center gap-3 overflow-hidden rounded-xl border-[1.5px] px-3 py-2 text-left disabled:cursor-default disabled:opacity-50",
+              "relative flex min-h-11 cursor-pointer items-center gap-2.5 overflow-hidden rounded-xl border-[1.5px] px-3 py-1.5 text-left text-[0.9rem] disabled:cursor-default disabled:opacity-50",
               on ? OPTION_ON : OPTION_OFF,
               FOCUS,
             )}

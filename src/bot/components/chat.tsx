@@ -40,8 +40,8 @@ export const BotBubble = forwardRef<
     <div ref={ref} className="flex justify-start">
       <div
         className={cx(
-          "bg-surface-2 text-fg rounded-2xl rounded-bl-md px-4 py-3 text-[0.95rem] leading-relaxed",
-          wide ? "w-full" : "max-w-[88%]",
+          "bg-surface-2 text-fg rounded-2xl rounded-bl-md px-3.5 py-2.5 text-[0.9rem] leading-relaxed",
+          wide ? "w-full" : "max-w-[90%]",
           className,
         )}
       >
@@ -55,7 +55,7 @@ export const BotBubble = forwardRef<
 export function UserBubble({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-end gap-0.5">
-      <p className="bg-blue max-w-[85%] rounded-2xl rounded-br-md px-4 py-2.5 text-[0.95rem] leading-snug font-medium text-[#0a0a0a]">
+      <p className="bg-blue max-w-[85%] rounded-2xl rounded-br-md px-3.5 py-2 text-[0.9rem] leading-snug font-medium text-[#0a0a0a]">
         <span className="sr-only">You answered: </span>
         {children}
       </p>
@@ -73,7 +73,7 @@ export function ChangeAnswer({ onClick, answer }: { onClick: () => void; answer:
       aria-label={`Change answer: ${answer}`}
       aria-keyshortcuts="Alt+ArrowLeft"
       className={cx(
-        "text-muted hover:text-fg hover:bg-surface-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-sm font-medium underline-offset-4 hover:underline",
+        "text-muted hover:text-fg hover:bg-surface-2 inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-xs font-medium underline-offset-4 hover:underline",
         FOCUS,
       )}
     >
@@ -87,11 +87,11 @@ export function ChangeAnswer({ onClick, answer }: { onClick: () => void; answer:
 export function Typing() {
   return (
     <div className="flex justify-start" aria-hidden="true">
-      <div className="bg-surface-2 inline-flex gap-1 rounded-2xl rounded-bl-md px-4 py-3.5">
+      <div className="bg-surface-2 inline-flex gap-1 rounded-2xl rounded-bl-md px-3.5 py-3">
         {[0, 150, 300].map((d) => (
           <i
             key={d}
-            className="bg-muted size-2 animate-bounce rounded-full motion-reduce:animate-none"
+            className="bg-muted size-1.5 animate-bounce rounded-full motion-reduce:animate-none"
             style={{ animationDelay: `${d}ms`, animationDuration: "1s" }}
           />
         ))}

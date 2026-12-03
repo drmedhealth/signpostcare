@@ -125,7 +125,37 @@ Inline instead of a floating bubble:
 | `locale`                          | `en` `es` `hi` `fr` `de` `pt` `ar` `zh`                     |
 | `booking-url`                     | https link; placeholders `{specialty}` `{urgency}` `{pack}` |
 | `clinic-phone`                    | adds a "Call us" button                                     |
+| `telehealth-url`                  | video-visit page; same placeholders as `booking-url`        |
+| `contact-url`                     | your own call-back / contact form page; same placeholders   |
+| `urgent-care-url`                 | urgent care finder (default: an OpenStreetMap search)       |
 | `relay-url`                       | your relay (optional)                                       |
+| `quick-starts`                    | pack ids for one-tap topic chips, in order; `none` = off    |
+| `faqs`                            | JSON `[{"q":"…","a":"…"}]`, up to 8 clinic Q&A chips        |
+
+**Next steps on the result.** The result card turns these links into buttons ordered by
+urgency: same-day results put "Call the clinic" and "Find urgent care" first; routine results put
+online booking, then video visits, first. Every link opens your page in a new tab and carries at
+most `{specialty}` `{urgency}` `{pack}`, never answers. The bot never collects contact details
+(a call-back request happens on your own form). Emergencies stay a hard stop with no booking.
+The result also offers a "What to bring" checklist and "Show at front desk": a large summary
+with a QR code of the same text, built in the browser (no network), printable as a PDF.
+
+**Start-screen chips.** Without `quick-starts`, the welcome message offers six common topics from
+the packs you enabled (a child chip only if `pediatrics` is on). A topic chip works once the
+consent box is ticked and opens the pack exactly like the picker, so the safety check still comes
+first. `faqs` adds "Clinic questions" chips (welcome, picker and the header menu) for things like
+hours, parking or insurance. Questions are capped at 80 characters and answers at 400, control
+characters are stripped and the text is shown as plain text (never HTML). They are hidden on the
+emergency screen. In HTML, write the JSON inside a double-quoted attribute with `"` as `&quot;`
+(the Studio does this for you):
+
+<!-- prettier-ignore -->
+```html
+<signpost-care
+  quick-starts="dermatology,pediatrics,orthopedics"
+  faqs="[{&quot;q&quot;:&quot;What are your hours?&quot;,&quot;a&quot;:&quot;Mon to Fri 8am to 6pm.&quot;}]"
+></signpost-care>
+```
 
 Install guides for WordPress, Wix, Squarespace, Webflow, Shopify and plain HTML are in the Studio.
 

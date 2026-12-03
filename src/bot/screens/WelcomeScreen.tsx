@@ -2,6 +2,9 @@
  * Welcome + consent gate, as the first bot message in the thread. Start stays
  * disabled until the box is ticked. After Start the consent card is replaced
  * by the person's "Start" bubble; the greeting stays as thread history.
+ * Quick-start chips open a topic in one tap once the box is ticked (they go
+ * through the same pack start as the picker, so the safety check still comes
+ * first); clinic-question chips need no consent (clinic info only).
  */
 import {
   ArrowRight,
@@ -12,8 +15,11 @@ import {
   ServerOff,
   ShieldCheck,
 } from "lucide-react";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
+import type { Pack } from "@/core/schema";
 import { BotBubble, MessageIn, UserBubble } from "../components/chat";
+import { FaqChips, QuickStartChips } from "../components/ClinicChips";
+import type { ClinicFaq } from "../lib/clinicInfo";
 import { Button, cx } from "../components/ui";
 
 export const CONSENT_TEXT =
@@ -26,6 +32,13 @@ interface WelcomeScreenProps {
   consented: boolean;
   onStart: () => void;
   reduced: boolean;
+  /** One-tap topic chips (already filtered to offered packs). */
+  quickStarts?: readonly Pack[];
+  onQuickStart?: (pack: Pack) => void;
+  /** The person's bubble after Start ("Start", or the chip they tapped). */
+  startLabel?: string;
+  faqs?: readonly ClinicFaq[];
+  onFaq?: (index: number) => void;
 }
 
 // Icon colours rotate the brand trio (contrast-safe *-text tokens on the bubble).
@@ -53,29 +66,46 @@ export function WelcomeScreen({
   consented,
   onStart,
   reduced,
+  quickStarts = [],
+  onQuickStart,
+  startLabel = "Start",
+  faqs = [],
+  onFaq,
 }: WelcomeScreenProps) {
   const [agreed, setAgreed] = useState(false);
+  const [nudge, setNudge] = useState(false);
+  const boxRef = useRef<HTMLInputElement>(null);
   const id = useId();
 
+  // A topic chip before the box is ticked: point at the box instead of starting.
+  const quickStart = (p: Pack) => {
+    if (!agreed) {
+      setNudge(true);
+      boxRef.current?.focus({ preventScroll: true });
+      return;
+    }
+    onQuickStart?.(p);
+  };
+
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2.5">
       <MessageIn reduced={reduced}>
         <BotBubble>
           {avatar && !consented && (
-            <div className="relative mb-2 size-20">
+            <div className="relative mb-1.5 size-14">
               {/* Soft pink and blue blobs behind the companion (decorative). */}
               <span
                 aria-hidden="true"
-                className="bg-pink-soft absolute -top-1 -left-2 size-14 rounded-full"
+                className="bg-pink-soft absolute -top-1 -left-1.5 size-10 rounded-full"
               />
               <span
                 aria-hidden="true"
-                className="bg-blue-soft absolute -right-2 -bottom-1 size-12 rounded-full"
+                className="bg-blue-soft absolute -right-1.5 -bottom-1 size-8 rounded-full"
               />
               <div className="relative size-full">{avatar}</div>
             </div>
           )}
-          <h2 className="text-fg text-lg leading-snug font-bold">
+          <h2 className="text-fg text-base leading-snug font-bold">
             Hi! I’m {clinicName ? `${clinicName}’s` : "your"} care guide.
           </h2>
           <p className="mt-1">
@@ -104,22 +134,27 @@ export function WelcomeScreen({
       </MessageIn>
 
       {consented ? (
-        <UserBubble>Start</UserBubble>
+        <UserBubble>{startLabel}</UserBubble>
       ) : (
-        <MessageIn reduced={reduced} className="flex flex-col gap-3">
+        <MessageIn reduced={reduced} className="flex flex-col gap-2.5">
           <label
             htmlFor={id}
             className={cx(
-              "flex cursor-pointer items-start gap-3 rounded-2xl border-[1.5px] p-3.5 text-left text-sm transition-colors",
+              "flex cursor-pointer items-start gap-2.5 rounded-2xl border-[1.5px] p-3 text-left text-[0.8rem] leading-snug transition-colors",
               agreed ? "border-fg bg-surface" : "border-fg/50 bg-surface hover:border-fg",
             )}
           >
             <span className="relative mt-0.5 grid size-6 shrink-0 place-items-center">
               <input
+                ref={boxRef}
                 id={id}
                 type="checkbox"
                 checked={agreed}
-                onChange={(e) => setAgreed(e.target.checked)}
+                aria-describedby={nudge && !agreed ? `${id}n` : undefined}
+                onChange={(e) => {
+                  setAgreed(e.target.checked);
+                  if (e.target.checked) setNudge(false);
+                }}
                 className="peer border-fg bg-surface checked:bg-accent focus-visible:outline-ring absolute inset-0 size-6 cursor-pointer appearance-none rounded-md border-2 focus-visible:outline-2 focus-visible:outline-offset-2"
               />
               <Check
@@ -130,13 +165,7 @@ export function WelcomeScreen({
             </span>
             <span className="text-fg">{CONSENT_TEXT}</span>
           </label>
-          <Button
-            size="lg"
-            onClick={onStart}
-            disabled={!agreed}
-            iconRight={ArrowRight}
-            className="w-full"
-          >
+          <Button onClick={onStart} disabled={!agreed} iconRight={ArrowRight} className="w-full">
             Start
           </Button>
           <a
@@ -145,6 +174,17 @@ export function WelcomeScreen({
           >
             <Phone aria-hidden="true" className="size-4" /> Emergency? Call 911 now
           </a>
+          {onQuickStart && quickStarts.length > 0 && (
+            <div className="flex flex-col gap-1.5">
+              <QuickStartChips packs={quickStarts} onPick={quickStart} />
+              {nudge && !agreed && (
+                <p id={`${id}n`} role="alert" className="text-fg px-1 text-[0.8rem] font-semibold">
+                  Please tick the box above first.
+                </p>
+              )}
+            </div>
+          )}
+          {onFaq && <FaqChips faqs={faqs} onPick={onFaq} />}
         </MessageIn>
       )}
     </div>

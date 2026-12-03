@@ -78,6 +78,19 @@ describe("parseConfig", () => {
     expect(parse({ "relay-url": "http://localhost:8787" }).relayUrl).toBe("http://localhost:8787");
     expect(parse({ "relay-url": "https://u:p@relay.example.org" }).relayUrl).toBeUndefined();
   });
+
+  it("parses quick-starts and the faqs JSON attribute, dropping bad values", () => {
+    const c = parse({
+      "quick-starts": "orthopedics, nope, dermatology",
+      faqs: '[{"q":"Hours?","a":"9 to 5"},{"q":1}]',
+    });
+    expect(c.quickStarts).toEqual(["orthopedics", "dermatology"]);
+    expect(c.faqs).toEqual([{ q: "Hours?", a: "9 to 5" }]);
+    expect(parse({ "quick-starts": "none" }).quickStarts).toEqual([]);
+    const bad = parse({ "quick-starts": "nope", faqs: "[{oops" });
+    expect(bad).not.toHaveProperty("quickStarts");
+    expect(bad).not.toHaveProperty("faqs");
+  });
 });
 
 describe("adaptCssForShadow", () => {

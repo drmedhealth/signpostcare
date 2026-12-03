@@ -4,7 +4,6 @@
  * `<CareBot/>` wires it to the bundled registry.
  */
 import { AnimatePresence, LazyMotion, m, MotionConfig, domAnimation } from "framer-motion";
-import { MessageCircle, X } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -17,7 +16,8 @@ import {
 import type { Pack } from "@/core/schema";
 import type { QualityLevel } from "@/three/avatar/types";
 import { BotPanel, type BotPanelProps } from "./BotPanel";
-import { cx, FOCUS } from "./components/ui";
+import { Launcher } from "./components/Launcher";
+import { cx } from "./components/ui";
 import { useAutoDark, usePrefersReducedMotion } from "./lib/env";
 import type { ResolvedPacks } from "./lib/packs";
 import { usePrefs } from "./lib/prefs";
@@ -86,6 +86,11 @@ export function CareBotView({
     clinicName: config.clinicName,
     clinicPhone: config.clinicPhone,
     bookingUrl: config.bookingUrl,
+    handoff: {
+      telehealthUrl: config.telehealthUrl,
+      contactUrl: config.contactUrl,
+      urgentCareUrl: config.urgentCareUrl,
+    },
     relayUrl: config.relayUrl,
     locale: config.locale ?? "en",
     brandColor: brand,
@@ -94,6 +99,8 @@ export function CareBotView({
     threeDOn,
     theme,
     titleId,
+    quickStarts: config.quickStarts,
+    faqs: config.faqs,
   };
 
   return (
@@ -102,7 +109,10 @@ export function CareBotView({
         <div
           data-signpostcare=""
           className={cx(
-            "text-fg font-sans antialiased",
+            // overflow-anchor: none keeps the browser from picking a node in the
+            // bot as the PAGE's scroll anchor; otherwise a bubble resizing in
+            // the thread makes the browser scroll the host page to compensate.
+            "text-fg font-sans antialiased [overflow-anchor:none]",
             dark ? "dark" : "light",
             inline && "h-full",
             className,
@@ -112,11 +122,14 @@ export function CareBotView({
           {inline ? (
             <section
               aria-labelledby={titleId}
-              // Capped so the header and composer stay visible and the thread (not
-              // the host page) scrolls, even when the parent sets no height.
+              // Size containment: the section never grows with its content, so the
+              // thread (not the host page) scrolls and the page around an inline
+              // embed never reflows (which made browsers' scroll anchoring yank
+              // the page as answers were added). It fills a parent with a set
+              // height; with no parent height it is a chat-sized 560-640px.
               className={cx(
                 PANEL,
-                "flex h-full max-h-[max(560px,min(100dvh,820px))] min-h-[560px] flex-col rounded-[20px]",
+                "flex h-full max-h-[max(560px,min(100dvh,820px))] min-h-[clamp(560px,calc(100dvh-2rem),640px)] flex-col rounded-[20px] contain-size",
               )}
             >
               <BotPanel {...panelProps} />
@@ -147,7 +160,6 @@ function Floating({
   panelProps: Omit<BotPanelProps, "onClose">;
 }) {
   const [open, setOpen] = useState(false);
-  const [seen, setSeen] = useState(false);
   const launcher = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const left = position === "bottom-left";
@@ -177,10 +189,10 @@ function Floating({
     const active = (panel.current.getRootNode() as Document | ShadowRoot).activeElement;
     if (e.shiftKey && (active === first || active === panel.current)) {
       e.preventDefault();
-      last.focus();
+      last.focus({ preventScroll: true });
     } else if (!e.shiftKey && active === last) {
       e.preventDefault();
-      first.focus();
+      first.focus({ preventScroll: true });
     }
   };
 
@@ -201,13 +213,25 @@ function Floating({
             transition={reduced ? { duration: 0 } : { duration: 0.22, ease: "easeOut" }}
             style={{ transformOrigin: left ? "bottom left" : "bottom right" }}
             className={cx(
-              PANEL,
-              "fixed z-[2147483000] flex flex-col outline-none max-sm:border-0",
-              // Explicit sides (no inset-auto): inside the zero-size fixed host,
-              // an auto top would fall back to the host's static position.
+              // PANEL minus its border, which only the card (not the phone sheet) has.
+              "bg-bg border-fg overflow-hidden",
+              "fixed z-[2147483000] flex flex-col outline-none",
+              // Phones (<= 480px): a full-screen sheet that clears the notch
+              // and home indicator. Explicit sides (no inset-auto): inside the
+              // zero-size fixed host, an auto top would fall back to the
+              // host's static position.
               "top-0 right-0 bottom-0 left-0 rounded-none",
-              "sm:top-auto sm:bottom-24 sm:h-[min(660px,calc(100dvh-7.5rem))] sm:w-[400px] sm:rounded-[20px] sm:shadow-[6px_6px_0_var(--pink)]",
-              left ? "sm:right-auto sm:left-5" : "sm:right-5 sm:left-auto",
+              "pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]",
+              // Larger screens: a chat-sized card anchored above the launcher
+              // (launcher: 20px from the bottom, 60px tall, then a 12px gap).
+              // The % cap fits it inside a transformed containing block too
+              // (the Studio's mock page).
+              "min-[481px]:top-auto min-[481px]:bottom-[5.75rem] min-[481px]:h-[min(640px,calc(100dvh-6.75rem))] min-[481px]:max-h-[calc(100%-6.75rem)] min-[481px]:w-[min(380px,calc(100vw-2.5rem))]",
+              "min-[481px]:rounded-[20px] min-[481px]:border-2 min-[481px]:p-0",
+              "min-[481px]:shadow-[5px_5px_0_var(--pink),0_24px_48px_-16px_rgb(10_10_10/0.4)]",
+              left
+                ? "min-[481px]:right-auto min-[481px]:left-5"
+                : "min-[481px]:right-5 min-[481px]:left-auto",
             )}
           >
             <BotPanel {...panelProps} onClose={close} />
@@ -215,65 +239,13 @@ function Floating({
         )}
       </AnimatePresence>
 
-      <m.button
+      <Launcher
         ref={launcher}
-        type="button"
-        aria-label={open ? "Close care guide" : "Open care guide: find the right care"}
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        onClick={() => {
-          if (open) close();
-          else {
-            setSeen(true);
-            setOpen(true);
-          }
-        }}
-        initial={reduced ? false : { scale: 0, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        whileHover={reduced ? undefined : { scale: 1.06 }}
-        whileTap={reduced ? undefined : { scale: 0.94 }}
-        transition={
-          reduced ? { duration: 0 } : { type: "spring", stiffness: 400, damping: 22, delay: 0.3 }
-        }
-        className={cx(
-          "bg-accent text-accent-fg border-fg fixed bottom-5 z-[2147483001] grid size-15 cursor-pointer place-items-center rounded-full border-2 shadow-[4px_4px_0_var(--pink)]",
-          left ? "left-5" : "right-5",
-          open && "max-sm:hidden",
-          FOCUS,
-        )}
-      >
-        {!seen && !reduced && (
-          <m.span
-            aria-hidden="true"
-            className="border-fg absolute -inset-0.5 rounded-full border-2"
-            animate={{ scale: [1, 1.5], opacity: [0.6, 0] }}
-            transition={{ duration: 2, repeat: Infinity, repeatDelay: 1.2, ease: "easeOut" }}
-          />
-        )}
-        <AnimatePresence mode="wait" initial={false}>
-          {open ? (
-            <m.span
-              key="x"
-              initial={reduced ? false : { rotate: -90, opacity: 0 }}
-              animate={{ rotate: 0, opacity: 1 }}
-              exit={reduced ? undefined : { rotate: 90, opacity: 0 }}
-              className="grid place-items-center"
-            >
-              <X aria-hidden="true" className="size-7" strokeWidth={2.4} />
-            </m.span>
-          ) : (
-            <m.span
-              key="chat"
-              initial={reduced ? false : { rotate: 90, opacity: 0 }}
-              animate={{ rotate: 0, opacity: 1 }}
-              exit={reduced ? undefined : { rotate: -90, opacity: 0 }}
-              className="grid place-items-center"
-            >
-              <MessageCircle aria-hidden="true" className="size-7" strokeWidth={2.2} />
-            </m.span>
-          )}
-        </AnimatePresence>
-      </m.button>
+        open={open}
+        reduced={reduced}
+        left={left}
+        onToggle={() => (open ? close() : setOpen(true))}
+      />
     </>
   );
 }

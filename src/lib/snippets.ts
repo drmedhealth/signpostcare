@@ -24,6 +24,11 @@ export const CONFIG_ATTRIBUTES = {
   relayUrl: "relay-url",
   bookingUrl: "booking-url",
   clinicPhone: "clinic-phone",
+  telehealthUrl: "telehealth-url",
+  contactUrl: "contact-url",
+  urgentCareUrl: "urgent-care-url",
+  quickStarts: "quick-starts",
+  faqs: "faqs",
 } as const satisfies Record<ConfigKey, string>;
 
 const ORDER = Object.keys(CONFIG_ATTRIBUTES) as ConfigKey[];
@@ -43,6 +48,18 @@ function serialize(key: ConfigKey, config: BotConfig): string | null {
   if (key === "packs") {
     const packs = config.packs;
     return packs === "all" ? "all" : packs.join(",");
+  }
+  if (key === "quickStarts") {
+    const ids = config.quickStarts ?? [];
+    return ids.length > 0 ? ids.join(",") : "none";
+  }
+  if (key === "faqs") {
+    // JSON in an attribute: escapeAttr turns its quotes into &quot;, which the
+    // HTML parser decodes back. (Zod-free on purpose: the loader imports this file.)
+    const rows = (config.faqs ?? [])
+      .map(({ q, a }) => ({ q: q.trim(), a: a.trim() }))
+      .filter((f) => f.q && f.a);
+    return rows.length > 0 ? JSON.stringify(rows) : null;
   }
   if (typeof value !== "string") return null;
   const trimmed = value.trim();

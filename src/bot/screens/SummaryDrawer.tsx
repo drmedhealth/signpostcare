@@ -1,32 +1,46 @@
 /**
  * Clinician summary sheet inside the panel: readable summary, Copy,
- * Save as PDF / Print, and "What I answered" with Edit. Nothing is sent
+ * Save as PDF / Print (with a QR code of the summary text, built in the
+ * browser), and "What I answered" with Edit. Nothing is sent
  * anywhere except (optionally) a de-identified narrative request to the
  * clinic's relay.
  */
 import { m } from "framer-motion";
 import { Check, Copy, Pencil, Printer, Sparkles, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { summaryToText, type ClinicianSummary } from "@/core/engine";
+import type { Urgency } from "@/core/schema";
 import { SPECIALTIES } from "@/core/specialties";
 import { clinicianNarrative, useRelayTask } from "../ai";
 import { Button, cx, Skeleton, UrgencyBadge } from "../components/ui";
 import { HEADER_FOCUS } from "../components/header";
+import { displaySummary } from "../lib/headline";
 import { useKeyHandler } from "../lib/keys";
 import { SPRING } from "../lib/motion";
 import { printSummary } from "../lib/print";
+import { QR_LABEL, qrSvgMarkup, useSummaryQr } from "../lib/qr";
 import { reviewWording } from "../lib/review";
 import { formatAge, formatHeight, formatWeight, defaultUnitSystem } from "../lib/units";
 
 interface SummaryDrawerProps {
   summary: ClinicianSummary;
+  /** The matched outcome's default urgency, so the headline matches an escalated result. */
+  outcomeUrgency?: Urgency;
   relayUrl?: string;
   onClose: () => void;
   onEdit: (questionId: string) => void;
   reduced: boolean;
 }
 
-export function SummaryDrawer({ summary, relayUrl, onClose, onEdit, reduced }: SummaryDrawerProps) {
+export function SummaryDrawer({
+  summary: raw,
+  outcomeUrgency,
+  relayUrl,
+  onClose,
+  onEdit,
+  reduced,
+}: SummaryDrawerProps) {
+  const summary = useMemo(() => displaySummary(raw, outcomeUrgency), [raw, outcomeUrgency]);
   const ref = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const [copied, setCopied] = useState<"idle" | "ok" | "fail">("idle");
@@ -36,6 +50,9 @@ export function SummaryDrawer({ summary, relayUrl, onClose, onEdit, reduced }: S
     (s) => (relayUrl ? clinicianNarrative(relayUrl, summary, s) : Promise.resolve(null)),
   );
   const narrativeText = narrative.status === "done" ? narrative.data.narrative : undefined;
+  // Built when the sheet opens so Print can open its window synchronously
+  // (pop-up blockers need the click's user activation).
+  const qr = useSummaryQr(summary);
 
   useEffect(() => {
     const opener = (ref.current?.getRootNode() as Document | ShadowRoot | undefined)?.activeElement;
@@ -131,7 +148,15 @@ export function SummaryDrawer({ summary, relayUrl, onClose, onEdit, reduced }: S
               size="sm"
               variant="secondary"
               icon={Printer}
-              onClick={() => setPopupBlocked(!printSummary(summary, narrativeText))}
+              onClick={() =>
+                setPopupBlocked(
+                  !printSummary(
+                    summary,
+                    narrativeText,
+                    qr.status === "ready" ? qrSvgMarkup(qr.qr, QR_LABEL) : undefined,
+                  ),
+                )
+              }
             >
               Save as PDF / Print
             </Button>

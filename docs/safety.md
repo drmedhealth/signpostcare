@@ -41,6 +41,9 @@ data.
   output or UI setting can override it.
 - An **urgent** match raises the final urgency to at least "Today" and lets the flow continue.
 - Scoring and routing rules can only raise urgency, never lower it below a fired red flag.
+- Quick-start chips are only a shortcut to picking a pack: they set the same pack the picker
+  would, so the emergency screen still comes first. Clinic-question chips show the clinic's own
+  plain-text answers (no health logic) and are not offered on the emergency screen.
 
 ## 4. TriageBench
 

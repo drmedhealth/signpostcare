@@ -3,18 +3,29 @@
  * Never a diagnosis. The deterministic explanation is always shown first;
  * optional AI text (relay) follows as its own bot bubble, labelled as
  * AI-written, and never changes the specialty or urgency.
+ *
+ * Next steps hand off to the clinic's own pages (book, video visit, call
+ * back) or phone, ordered by urgency; the bot itself collects no contact
+ * details. Links carry only specialty / urgency / pack, never answers.
  */
+import { AnimatePresence } from "framer-motion";
 import {
   ArrowRight,
   CalendarPlus,
+  ChevronDown,
   CircleCheck,
   ClipboardList,
+  Hospital,
+  MessageSquare,
   Phone,
+  QrCode,
   RotateCcw,
   Sparkles,
   TriangleAlert,
+  Video,
+  type LucideIcon,
 } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { NavigationResult } from "@/core/engine";
 import type { Locale } from "@/core/ai/protocol";
 import type { Pack } from "@/core/schema";
@@ -22,8 +33,20 @@ import { SPECIALTIES } from "@/core/specialties";
 import { explainOutcome, useRelayTask } from "../ai";
 import { BotBubble, MessageIn, Typing } from "../components/chat";
 import { Icon } from "../components/Icon";
-import { Button, LinkButton, UrgencyBadge } from "../components/ui";
-import { buildBookingUrl, telHref } from "../lib/booking";
+import { Button, cx, FOCUS, LinkButton, UrgencyBadge } from "../components/ui";
+import { whatToBring } from "../lib/bring";
+import { outcomeHeadline } from "../lib/headline";
+import { nextStepActions, type HandoffId, type HandoffLinks } from "../lib/handoff";
+import { PanelOverlay } from "../lib/overlay";
+import { FrontDeskSheet } from "./FrontDeskSheet";
+
+const ACTION_ICON: Record<HandoffId, LucideIcon> = {
+  book: CalendarPlus,
+  call: Phone,
+  telehealth: Video,
+  contact: MessageSquare,
+  "urgent-care": Hospital,
+};
 
 export const DISCLAIMER =
   "General health information and care navigation only, not medical advice or a diagnosis. If you think this may be an emergency, call 911.";
@@ -34,6 +57,8 @@ interface OutcomeScreenProps {
   bookingUrl?: string;
   clinicPhone?: string;
   clinicName?: string;
+  /** Optional telehealth / contact / urgent-care pages. */
+  handoff?: HandoffLinks;
   relayUrl?: string;
   locale: Locale;
   continueWith?: Pack;
@@ -50,6 +75,7 @@ export function OutcomeScreen({
   bookingUrl,
   clinicPhone,
   clinicName,
+  handoff,
   relayUrl,
   locale,
   continueWith,
@@ -75,12 +101,18 @@ export function OutcomeScreen({
     return () => onRelayPending(false);
   }, [ai.status, onRelayPending]);
 
-  const book = buildBookingUrl(bookingUrl, {
-    specialty: result.outcome.specialty,
+  const [frontDesk, setFrontDesk] = useState(false);
+  const actions = nextStepActions({
+    ...handoff,
     urgency: result.urgency,
+    specialty: result.outcome.specialty,
     pack: pack.id,
+    bookingUrl,
+    clinicPhone,
+    clinicName,
   });
-  const prepare = result.outcome.prepare ?? [];
+  const anyExternal = actions.some((a) => a.external);
+  const bring = whatToBring(result.outcome.specialty, result.outcome.prepare);
 
   return (
     <div className="flex flex-col gap-3">
@@ -111,7 +143,7 @@ export function OutcomeScreen({
                 tabIndex={-1}
                 className="text-fg text-xl leading-snug font-bold outline-none"
               >
-                {result.outcome.title}
+                {outcomeHeadline(result.outcome.title, result.outcome.urgency, result.urgency)}
               </h2>
               <p className="text-fg text-sm font-semibold">{sp.name}</p>
             </div>
@@ -143,44 +175,77 @@ export function OutcomeScreen({
             <p className="text-fg text-[0.95rem] leading-relaxed">{result.outcome.explanation}</p>
           </div>
 
-          {prepare.length > 0 && (
-            <div className="flex flex-col gap-1.5">
-              <h3 className="text-fg text-sm font-bold">What to bring</h3>
-              <ul className="flex flex-col gap-1.5">
-                {prepare.map((p) => (
-                  <li key={p} className="text-fg flex gap-2 text-sm">
-                    <CircleCheck
-                      aria-hidden="true"
-                      className="text-routine mt-0.5 size-4 shrink-0"
-                    />
-                    {p}
+          {actions.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <h3 className="text-fg text-sm font-bold">Next steps</h3>
+              {/* First (most fitting) step full width; the rest pair up to keep the card short. */}
+              <ul className="grid grid-cols-2 gap-2" aria-label="Next steps">
+                {actions.map((a, i) => (
+                  <li
+                    key={a.id}
+                    className={cx(
+                      "flex flex-col",
+                      (i === 0 || (i === actions.length - 1 && i % 2 === 1)) && "col-span-2",
+                    )}
+                  >
+                    <LinkButton
+                      href={a.href}
+                      newTab={a.external}
+                      variant={i === 0 ? "primary" : "secondary"}
+                      icon={ACTION_ICON[a.id]}
+                      className={i === 0 ? undefined : "px-2! text-sm leading-tight"}
+                    >
+                      {a.label}
+                      {a.external && <span className="sr-only"> (opens in a new tab)</span>}
+                    </LinkButton>
                   </li>
                 ))}
               </ul>
+              {anyExternal && (
+                <p className="text-muted text-xs">
+                  Links open in a new tab and share only the specialty and how soon, never your
+                  answers.
+                </p>
+              )}
             </div>
           )}
 
+          <details className="group border-line bg-surface rounded-xl border px-3 py-1">
+            <summary
+              className={cx(
+                "text-fg flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-lg text-sm font-bold [&::-webkit-details-marker]:hidden",
+                FOCUS,
+              )}
+            >
+              What to bring
+              <span className="text-muted inline-flex items-center gap-1 text-xs font-semibold">
+                {bring.length} items
+                <ChevronDown
+                  aria-hidden="true"
+                  className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                />
+              </span>
+            </summary>
+            <ul className="flex flex-col gap-1.5 pt-1 pb-2">
+              {bring.map((p) => (
+                <li key={p} className="text-fg flex gap-2 text-sm">
+                  <CircleCheck aria-hidden="true" className="text-routine mt-0.5 size-4 shrink-0" />
+                  {p}
+                </li>
+              ))}
+            </ul>
+          </details>
+
           <div className="flex flex-col gap-2">
-            {book && (
-              <LinkButton href={book} newTab icon={CalendarPlus}>
-                Book {result.urgency === "same-day" ? "a visit today" : "an appointment"} online
-              </LinkButton>
-            )}
-            {clinicPhone && (
-              <LinkButton
-                href={telHref(clinicPhone)}
-                variant={book ? "secondary" : "primary"}
-                icon={Phone}
-              >
-                Call {clinicName ?? "the clinic"}
-              </LinkButton>
-            )}
+            <Button variant="secondary" icon={QrCode} onClick={() => setFrontDesk(true)}>
+              Show at front desk
+            </Button>
             <Button variant="secondary" icon={ClipboardList} onClick={onOpenSummary}>
               Show summary for your clinician
             </Button>
             {continueWith && (
               <Button
-                variant={book || clinicPhone ? "secondary" : "primary"}
+                variant={actions.length ? "secondary" : "primary"}
                 iconRight={ArrowRight}
                 onClick={() => onContinueWith(continueWith)}
               >
@@ -195,6 +260,19 @@ export function OutcomeScreen({
           <p className="text-muted text-xs">{DISCLAIMER}</p>
         </section>
       </MessageIn>
+
+      <PanelOverlay>
+        <AnimatePresence>
+          {frontDesk && (
+            <FrontDeskSheet
+              summary={result.summary}
+              outcomeUrgency={result.outcome.urgency}
+              reduced={reduced}
+              onClose={() => setFrontDesk(false)}
+            />
+          )}
+        </AnimatePresence>
+      </PanelOverlay>
 
       {ai.status === "loading" && <Typing />}
       <div aria-live="polite">

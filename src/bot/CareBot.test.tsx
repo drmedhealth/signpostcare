@@ -66,7 +66,9 @@ describe("fixtures", () => {
   });
 });
 
-describe("<CareBot/> flow", () => {
+// Whole flows (consent → questions → outcome) through user-event take 3-5 s
+// each in jsdom; vitest's 5 s default made them flaky on a loaded machine.
+describe("<CareBot/> flow", { timeout: 20_000 }, () => {
   it("consent gate blocks Start until ticked", async () => {
     const { user } = renderBot();
     const start = screen.getByRole("button", { name: "Start" });
@@ -175,7 +177,8 @@ describe("<CareBot/> flow", () => {
     await screen.findByRole("heading", { name: "How much does it bother you?" });
     await user.click(screen.getByRole("radio", { name: /^3/ }));
 
-    await screen.findByRole("heading", { name: "See a dermatology clinician" });
+    // The fever flag raised a routine outcome to same-day: the headline follows the urgency.
+    await screen.findByRole("heading", { name: "Be seen today" });
     const book = screen.getByRole("link", { name: /Book/ });
     const href = book.getAttribute("href") ?? "";
     expect(href).toBe("https://clinic.example/book?s=dermatology&u=same-day&p=fixture-one");

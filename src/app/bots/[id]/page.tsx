@@ -160,12 +160,17 @@ export default async function BotPage({ params }: Props) {
         </div>
       </header>
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <section aria-label={`${pack.title} bot`} className="flex min-w-0 flex-col gap-3">
-          <div className="cc-frame cc-pop-pink overflow-hidden">
+      <div className="grid gap-10 lg:grid-cols-[400px_minmax(0,1fr)]">
+        {/* A chat-sized frame (like the embedded widget), not a full-width page. */}
+        <section
+          aria-label={`${pack.title} bot`}
+          className="mx-auto flex w-full max-w-[400px] min-w-0 flex-col gap-3"
+        >
+          {/* A definite height: the thread scrolls inside, the page never reflows as it grows. */}
+          <div className="cc-frame cc-pop-pink h-[min(640px,calc(100dvh-2rem))] min-h-[564px] overflow-hidden">
             <CareBot
               config={{ packs: [pack.id], startPack: pack.id, layout: "inline" }}
-              className="min-h-[620px] w-full overflow-hidden"
+              className="w-full overflow-hidden"
             />
           </div>
           <p className="text-muted pt-2 text-sm">

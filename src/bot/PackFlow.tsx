@@ -7,7 +7,16 @@
  */
 import { AnimatePresence } from "framer-motion";
 import { Languages } from "lucide-react";
-import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import type { Locale } from "@/core/ai/protocol";
 import type { SessionState, Step } from "@/core/engine";
 import type { DemographicField, Demographics, Pack, Question } from "@/core/schema";
@@ -15,6 +24,8 @@ import { cachedLocalization, localizeCacheKey, localizeQuestion, useRelayTask } 
 import { BotBubble, ChangeAnswer, MessageIn, Typing, UserBubble } from "./components/chat";
 import { useKeyHandler } from "./lib/keys";
 import { PanelOverlay } from "./lib/overlay";
+import type { HandoffLinks } from "./lib/handoff";
+import { revealInThread, threadTailMinHeight } from "./lib/scroll";
 import {
   defaultUnitSystem,
   formatAge,
@@ -49,6 +60,7 @@ export interface PackFlowProps {
   clinicName?: string;
   clinicPhone?: string;
   bookingUrl?: string;
+  handoff?: HandoffLinks;
   relayUrl?: string;
   locale: Locale;
   reduced: boolean;
@@ -157,16 +169,22 @@ function buildHistory(
 }
 
 /**
- * Scrolls the thread so the newest bot message is in view: to the bottom,
- * but never so far that the top of that message scrolls away (long option
- * lists stay below it, ready to tap).
+ * Keeps the latest-message slot at least one thread viewport tall (see
+ * threadTailMinHeight), tracking the scroll container's height.
  */
-function revealLatest(el: HTMLElement | null, reduced: boolean) {
-  const sc = el?.closest<HTMLElement>("[data-cc-scroll]");
-  if (!el || !sc) return;
-  const top = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 12;
-  const bottom = sc.scrollHeight - sc.clientHeight;
-  sc.scrollTo?.({ top: Math.max(0, Math.min(top, bottom)), behavior: reduced ? "auto" : "smooth" });
+function useThreadTail(latest: RefObject<HTMLDivElement | null>): number {
+  const [tail, setTail] = useState(0);
+  useLayoutEffect(() => {
+    const sc = latest.current?.closest<HTMLElement>("[data-cc-scroll]");
+    if (!sc) return;
+    const measure = () => setTail(threadTailMinHeight(sc.clientHeight));
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(sc);
+    return () => ro.disconnect();
+  }, [latest]);
+  return tail;
 }
 
 /**
@@ -190,6 +208,7 @@ export function PackFlow({
   clinicName,
   clinicPhone,
   bookingUrl,
+  handoff,
   relayUrl,
   locale,
   reduced,
@@ -258,10 +277,14 @@ export function PackFlow({
     return false;
   });
 
+  // Auto-scroll: only the thread container moves (never the host page), so
+  // the new question starts in view with the person's answer just above it.
   const latest = useRef<HTMLDivElement>(null);
+  const lastAnswer = useRef<HTMLDivElement>(null);
+  const tail = useThreadTail(latest);
   useLayoutEffect(() => {
-    revealLatest(latest.current, reduced);
-  }, [stepKey, typing, history.length, reduced]);
+    revealInThread(latest.current, lastAnswer.current, reduced);
+  }, [stepKey, typing, history.length, reduced, tail]);
 
   const prompt =
     step.kind === "demographic"
@@ -275,7 +298,7 @@ export function PackFlow({
   const lastIndex = history.length - 1;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2.5">
       {/* Announces each new bot question once (the thread itself is not a live region). */}
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {typing ? "" : (prompt ?? "")}
@@ -286,21 +309,25 @@ export function PackFlow({
           <MessageIn reduced={reduced}>
             <BotBubble>{h.prompt}</BotBubble>
           </MessageIn>
-          <MessageIn reduced={reduced}>
-            <UserBubble
-              action={
-                i === lastIndex && bot.canGoBack && !typing ? (
-                  <ChangeAnswer onClick={goBack} answer={h.answer} />
-                ) : undefined
-              }
-            >
-              {h.answer}
-            </UserBubble>
-          </MessageIn>
+          {/* The scroll anchor wraps (not sits inside) the entrance animation, so
+              its measured top never includes the transient slide-in offset. */}
+          <div ref={i === lastIndex ? lastAnswer : undefined}>
+            <MessageIn reduced={reduced}>
+              <UserBubble
+                action={
+                  i === lastIndex && bot.canGoBack && !typing ? (
+                    <ChangeAnswer onClick={goBack} answer={h.answer} />
+                  ) : undefined
+                }
+              >
+                {h.answer}
+              </UserBubble>
+            </MessageIn>
+          </div>
         </Fragment>
       ))}
 
-      <div ref={latest} className="scroll-mt-3">
+      <div ref={latest} style={tail ? { minHeight: tail } : undefined}>
         {typing ? (
           <Typing />
         ) : (
@@ -313,7 +340,7 @@ export function PackFlow({
             className="outline-none"
           >
             {asking && (
-              <MessageIn reduced={reduced} className="flex flex-col gap-3">
+              <MessageIn reduced={reduced} className="flex flex-col gap-2.5">
                 <BotBubble>
                   <p className="text-muted mb-0.5 text-xs font-semibold tabular-nums">
                     Question {step.progress.done + 1} of ~
@@ -321,7 +348,7 @@ export function PackFlow({
                   </p>
                   <h2
                     id={promptId}
-                    className="text-fg text-[1.05rem] leading-snug font-bold text-balance"
+                    className="text-fg text-[0.98rem] leading-snug font-bold text-balance"
                   >
                     {prompt}
                   </h2>
@@ -383,6 +410,7 @@ export function PackFlow({
                 bookingUrl={bookingUrl}
                 clinicPhone={clinicPhone}
                 clinicName={clinicName}
+                handoff={handoff}
                 relayUrl={relayUrl}
                 locale={locale}
                 continueWith={
@@ -406,6 +434,7 @@ export function PackFlow({
           {summaryOpen && step.kind === "outcome" && (
             <SummaryDrawer
               summary={step.result.summary}
+              outcomeUrgency={step.result.outcome.urgency}
               relayUrl={relayUrl}
               reduced={reduced}
               onClose={() => onSummaryOpenChange(false)}

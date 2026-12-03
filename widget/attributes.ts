@@ -7,6 +7,7 @@
 import { LOCALES, type Locale } from "@/core/constants";
 import { CONFIG_ATTRIBUTES } from "@/lib/snippets";
 import type { BotConfig } from "@/bot/types";
+import { parseFaqs, parseQuickStarts } from "@/bot/lib/clinicInfo";
 
 export const CONFIG_ATTRIBUTE_NAMES: readonly string[] = Object.values(CONFIG_ATTRIBUTES);
 
@@ -80,6 +81,11 @@ export function parseConfig(
     relayUrl: safeUrl(get(CONFIG_ATTRIBUTES.relayUrl), { relay: true }),
     bookingUrl: safeUrl(get(CONFIG_ATTRIBUTES.bookingUrl), { template: true }),
     clinicPhone: phone && PHONE.test(phone) ? phone : undefined,
+    telehealthUrl: safeUrl(get(CONFIG_ATTRIBUTES.telehealthUrl), { template: true }),
+    contactUrl: safeUrl(get(CONFIG_ATTRIBUTES.contactUrl), { template: true }),
+    urgentCareUrl: safeUrl(get(CONFIG_ATTRIBUTES.urgentCareUrl)),
+    quickStarts: parseQuickStarts(get(CONFIG_ATTRIBUTES.quickStarts), knownPackIds),
+    faqs: parseFaqs(get(CONFIG_ATTRIBUTES.faqs)),
   };
   // Drop undefined keys so defaults apply downstream.
   return Object.fromEntries(

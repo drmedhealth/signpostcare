@@ -29,6 +29,8 @@ import {
 } from "@/lib/snippets";
 import { WIDGET_SRC } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { resolvePacks } from "@/bot/lib/packs";
+import { FaqEditor, QuickStartsField } from "./ClinicExtras";
 import { InstallGuides } from "./InstallGuides";
 import { Field, inputClass } from "./Field";
 import { RelaySetup } from "./RelaySetup";
@@ -87,6 +89,9 @@ export function Studio() {
     locale: useId(),
     booking: useId(),
     phone: useId(),
+    telehealth: useId(),
+    contact: useId(),
+    urgentCare: useId(),
   };
 
   // Move focus to the new step's heading when the person changes step (not on first load).
@@ -102,7 +107,16 @@ export function Studio() {
   const set = <K extends keyof BotConfig>(key: K, value: BotConfig[K]) =>
     setConfig((c) => ({ ...c, [key]: value }));
   const text =
-    (key: "clinicName" | "bookingUrl" | "clinicPhone" | "relayUrl") =>
+    (
+      key:
+        | "clinicName"
+        | "bookingUrl"
+        | "clinicPhone"
+        | "relayUrl"
+        | "telehealthUrl"
+        | "contactUrl"
+        | "urgentCareUrl",
+    ) =>
     (e: ChangeEvent<HTMLInputElement>) =>
       set(key, e.target.value || undefined);
 
@@ -148,6 +162,19 @@ export function Studio() {
     config.clinicPhone && !/^\+?[\d\s().-]{6,20}$/.test(config.clinicPhone)
       ? "Digits, spaces, +, ( ) and - only."
       : null;
+  // Next-step links (outcome card). Video and call-back pages may use the booking placeholders.
+  const linkError = (value: string | undefined, template: boolean) => {
+    if (!value) return null;
+    if (!isAcceptableUrl(value)) return "Use an https:// link.";
+    const bad = unknownPlaceholders(value);
+    if (bad.length > 0 && !template) return "This link can’t use placeholders.";
+    return bad.length > 0
+      ? `Unknown placeholder ${bad.join(", ")}. Use ${BOOKING_PLACEHOLDERS.join(" ")}.`
+      : null;
+  };
+  const telehealthError = linkError(config.telehealthUrl, true);
+  const contactError = linkError(config.contactUrl, true);
+  const urgentCareError = linkError(config.urgentCareUrl, false);
 
   // Invalid URLs are left out of the preview and snippets until fixed.
   const effective = useMemo<BotConfig>(
@@ -156,8 +183,11 @@ export function Studio() {
       bookingUrl: bookingError ? undefined : config.bookingUrl,
       relayUrl: relayError ? undefined : config.relayUrl,
       clinicPhone: phoneError ? undefined : config.clinicPhone,
+      telehealthUrl: telehealthError ? undefined : config.telehealthUrl,
+      contactUrl: contactError ? undefined : config.contactUrl,
+      urgentCareUrl: urgentCareError ? undefined : config.urgentCareUrl,
     }),
-    [config, bookingError, relayError, phoneError],
+    [config, bookingError, relayError, phoneError, telehealthError, contactError, urgentCareError],
   );
   const preview = useDeferredValue(effective);
   const previewKey = JSON.stringify(preview);
@@ -356,6 +386,13 @@ export function Studio() {
                   ))}
                 </select>
               </Field>
+              {!config.startPack ? (
+                <QuickStartsField
+                  value={config.quickStarts}
+                  onChange={(v) => set("quickStarts", v)}
+                  offered={resolvePacks(config, PACKS, ROUTER_PACK_ID)}
+                />
+              ) : null}
             </>
           ) : null}
 
@@ -488,6 +525,69 @@ export function Studio() {
                   />
                 </Field>
               </div>
+              <FaqEditor value={config.faqs} onChange={(v) => set("faqs", v)} />
+              <details className="border-line rounded-xl border-2 p-4">
+                <summary className="text-fg min-h-6 cursor-pointer font-bold">
+                  More next-step links: video visits, call-back form, urgent care
+                </summary>
+                <p className="text-muted mt-3 text-sm">
+                  Optional buttons on the result, ordered by how soon the person should be seen.
+                  They open your pages in a new tab; the bot never collects contact details.
+                </p>
+                <div className="mt-5 grid gap-6 sm:grid-cols-2">
+                  <Field
+                    label="Video visit link"
+                    htmlFor={ids.telehealth}
+                    error={telehealthError}
+                    hint="Adds a “Video visit” button. Placeholders allowed, as for booking."
+                  >
+                    <input
+                      id={ids.telehealth}
+                      type="url"
+                      inputMode="url"
+                      value={config.telehealthUrl ?? ""}
+                      onChange={text("telehealthUrl")}
+                      placeholder="https://your-clinic.org/video"
+                      aria-invalid={!!telehealthError}
+                      className={inputClass}
+                    />
+                  </Field>
+                  <Field
+                    label="Call-back / contact page"
+                    htmlFor={ids.contact}
+                    error={contactError}
+                    hint="Adds “Request a call back”, linking to your own form."
+                  >
+                    <input
+                      id={ids.contact}
+                      type="url"
+                      inputMode="url"
+                      value={config.contactUrl ?? ""}
+                      onChange={text("contactUrl")}
+                      placeholder="https://your-clinic.org/contact"
+                      aria-invalid={!!contactError}
+                      className={inputClass}
+                    />
+                  </Field>
+                  <Field
+                    label="Urgent care link"
+                    htmlFor={ids.urgentCare}
+                    error={urgentCareError}
+                    hint="Shown for same-day results. Default: an OpenStreetMap search for urgent care."
+                  >
+                    <input
+                      id={ids.urgentCare}
+                      type="url"
+                      inputMode="url"
+                      value={config.urgentCareUrl ?? ""}
+                      onChange={text("urgentCareUrl")}
+                      placeholder="https://your-clinic.org/urgent-care"
+                      aria-invalid={!!urgentCareError}
+                      className={inputClass}
+                    />
+                  </Field>
+                </div>
+              </details>
               <details className="border-line rounded-xl border-2 p-4">
                 <summary className="text-fg min-h-6 cursor-pointer font-bold">
                   More options: language and 3D avatar

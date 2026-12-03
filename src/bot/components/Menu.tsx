@@ -1,6 +1,15 @@
 /** Header menu: text size, 3D on/off, theme. (Start over is its own header button.) */
 import { AnimatePresence, m } from "framer-motion";
-import { Box, Check, EllipsisVertical, Monitor, Moon, Sun, Type } from "lucide-react";
+import {
+  Box,
+  Check,
+  EllipsisVertical,
+  MessageCircleQuestion,
+  Monitor,
+  Moon,
+  Sun,
+  Type,
+} from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { ThemePref } from "../lib/prefs";
 import { useKeyHandler } from "../lib/keys";
@@ -15,6 +24,8 @@ interface MenuProps {
   theme: ThemePref;
   onTheme: (t: ThemePref) => void;
   reduced: boolean;
+  /** Opens the clinic-questions thread; omitted when there are none (or in an emergency). */
+  onClinicQuestions?: () => void;
 }
 
 export function Menu(props: MenuProps) {
@@ -66,7 +77,7 @@ export function Menu(props: MenuProps) {
           : e.key === "End"
             ? items.length - 1
             : (idx + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
-      items[next]?.focus();
+      items[next]?.focus({ preventScroll: true });
       return true;
     }
     return "block";
@@ -107,6 +118,17 @@ export function Menu(props: MenuProps) {
             style={{ transformOrigin: "top right" }}
             className="border-fg bg-surface text-fg shadow-card absolute top-12 right-0 z-40 flex w-60 flex-col rounded-2xl border-[1.5px] p-1.5"
           >
+            {props.onClinicQuestions && (
+              <>
+                <Item
+                  icon={<MessageCircleQuestion className="size-4" />}
+                  onClick={act(props.onClinicQuestions)}
+                >
+                  Clinic questions
+                </Item>
+                <div role="separator" className="bg-line my-1 h-px" />
+              </>
+            )}
             <Item
               role="menuitemcheckbox"
               checked={props.largeText}
